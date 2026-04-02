@@ -1,59 +1,52 @@
 @extends('layout')
-
 @section('content')
-<div class="w-full h-screen bg-gradient-to-br from-slate-50 to-white flex items-center justify-center relative overflow-hidden animate-fadeOut">
-    <!-- Fading background effect -->
-    <div class="absolute inset-0 opacity-10 pointer-events-none">
-        <div class="absolute w-96 h-96 bg-slate-300 rounded-full blur-3xl -top-20 -left-20"></div>
+<div class="w-full h-full bg-grid overflow-auto relative flex items-center justify-center">
+    <div class="fixed inset-0 pointer-events-none">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-red-500/5 rounded-full blur-3xl"></div>
     </div>
 
-    <!-- Content -->
-    <div class="relative z-10 text-center">
-        <div class="mb-8 animate-pulse">
-            <div class="w-20 h-20 mx-auto rounded-full border-4 border-slate-200 border-t-slate-400 animate-spin"></div>
+    <div class="relative z-10 max-w-md w-full mx-auto px-6 animate-enter text-center">
+        <!-- Offline Icon -->
+        <div class="relative inline-block mb-6">
+            <div class="w-20 h-20 rounded-full flex items-center justify-center" style="background: radial-gradient(circle, rgba(239,68,68,0.15) 0%, transparent 70%);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                    <path d="M16.72 11.06A10.94 10.94 0 0119 12.55"/>
+                    <path d="M5 12.55a10.94 10.94 0 015.17-2.39"/>
+                    <path d="M10.71 5.05A16 16 0 0122.56 9"/>
+                    <path d="M1.42 9a15.91 15.91 0 014.7-2.88"/>
+                    <path d="M8.53 16.11a6 6 0 016.95 0"/>
+                    <line x1="12" y1="20" x2="12.01" y2="20"/>
+                </svg>
+            </div>
+            <div class="absolute inset-0 w-20 h-20 rounded-full border border-red-500/30" style="animation: pulse-ring 2s ease-out infinite;"></div>
         </div>
 
-        <h1 class="text-4xl md:text-5xl font-bold text-slate-400 mb-3 tracking-wide">
-            NETWORK OFFLINE
-        </h1>
+        <h1 class="text-2xl font-bold text-white mb-2">Network Offline</h1>
+        <p class="text-red-400 text-sm mb-2">Connection to network has been lost</p>
+        <p class="text-slate-500 text-xs mb-8">Application services are temporarily unavailable</p>
 
-        <p class="text-slate-500 text-base md:text-lg mb-8">
-            Application closed
-        </p>
-
-        <!-- Restart link -->
-        <div class="mt-8">
-            <button 
-                onclick="window.location.href = '{{ route('firewall.index') }}'"
-                class="px-8 py-3 border-2 border-slate-300 text-slate-500 hover:text-slate-900 hover:border-slate-500 rounded-lg text-sm sm:text-base transition-all duration-300 font-semibold hover:bg-slate-50"
-            >
-                RESTART APPLICATION
-            </button>
+        <div class="glass-card p-5 mb-6" style="border-color: rgba(239,68,68,0.15);">
+            <div class="flex items-center justify-center gap-3 text-sm">
+                <span class="w-3 h-3 rounded-full bg-red-500" style="box-shadow: 0 0 8px rgba(239,68,68,0.6);"></span>
+                <span class="text-slate-300">Disconnected</span>
+            </div>
         </div>
+
+        <button onclick="window.location.reload()" class="btn-cyan px-8 py-2.5 text-sm">
+            <span class="flex items-center gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+                Retry Connection
+            </span>
+        </button>
     </div>
 </div>
 
 <style>
-    @keyframes fadeOut {
-        from {
-            opacity: 1;
-        }
-        to {
-            opacity: 0;
-        }
-    }
-
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-
-    .animate-fadeOut {
-        animation: fadeIn 0.6s ease-out, fadeOut 0.6s ease-out 2.4s forwards;
+    @keyframes fadeOutPage {
+        0% { opacity: 1; }
+        80% { opacity: 1; }
+        100% { opacity: 0; }
     }
 </style>
 @endsection

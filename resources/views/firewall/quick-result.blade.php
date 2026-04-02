@@ -1,88 +1,66 @@
 @extends('layout')
-
 @section('content')
-<div class="w-full h-screen bg-gradient-to-br from-slate-50 to-white flex items-center justify-center overflow-hidden relative">
-    <!-- Animated background -->
-    <div class="absolute inset-0 opacity-20 pointer-events-none">
-        <div class="absolute w-96 h-96 bg-green-200 rounded-full blur-3xl -top-20 -left-20 opacity-20"></div>
-        <div class="absolute w-96 h-96 bg-emerald-100 rounded-full blur-3xl -bottom-20 -right-20 opacity-20"></div>
+<div class="w-full h-full bg-grid overflow-auto relative flex items-center justify-center">
+    <div class="fixed inset-0 pointer-events-none">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl"></div>
     </div>
 
-    <div class="relative z-10 max-w-lg w-full px-6">
-        <div class="text-center">
-            <!-- Success Icon -->
-            <div class="mb-6 flex justify-center">
-                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-green-100 to-emerald-50 flex items-center justify-center animate-bounce border-2 border-green-200">
-                    <span class="text-5xl">✓</span>
+    <div class="relative z-10 max-w-lg w-full mx-auto px-6 animate-enter text-center">
+        <!-- Success Icon -->
+        <div class="relative inline-block mb-6">
+            <div class="w-20 h-20 rounded-full flex items-center justify-center" style="background: radial-gradient(circle, rgba(34,197,94,0.2) 0%, transparent 70%);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="M9 12l2 2 4-4"/>
+                </svg>
+            </div>
+            <div class="absolute inset-0 w-20 h-20 rounded-full border border-emerald-500/30" style="animation: pulse-ring 2s ease-out infinite;"></div>
+        </div>
+
+        <h1 class="text-2xl font-extrabold text-white mb-2">Scan Complete</h1>
+        <p class="text-emerald-400 text-sm mb-8">No threats detected — your network is secure</p>
+
+        <!-- Stats -->
+        <div class="glass-card p-5 mb-6">
+            <div class="grid grid-cols-3 gap-4">
+                <div>
+                    <p class="text-2xl font-extrabold" style="color:#00c8ff">20s</p>
+                    <p class="text-xs text-slate-400">Duration</p>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-white">1.2K</p>
+                    <p class="text-xs text-slate-400">Files Scanned</p>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-emerald-400">0</p>
+                    <p class="text-xs text-slate-400">Threats</p>
                 </div>
             </div>
+        </div>
 
-            <!-- Title -->
-            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-2">Scan Complete</h1>
-            <p class="text-lg text-green-700 font-semibold mb-2">No Threats Detected</p>
-            <p class="text-slate-600 text-base mb-8">Your network is secure and operating normally</p>
-
-            <!-- Stats -->
-            <div class="grid grid-cols-3 gap-3 mb-8">
-                <div class="bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
-                    <p class="text-xs text-slate-500 font-semibold mb-1">SCAN TIME</p>
-                    <p class="text-2xl font-bold text-slate-900">15s</p>
-                </div>
-                <div class="bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
-                    <p class="text-xs text-slate-500 font-semibold mb-1">FILES</p>
-                    <p class="text-2xl font-bold text-slate-900">1.2K</p>
-                </div>
-                <div class="bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
-                    <p class="text-xs text-slate-500 font-semibold mb-1">THREATS</p>
-                    <p class="text-2xl font-bold text-green-600">0</p>
-                </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex gap-3">
-                <button 
-                    onclick="navigateTo('{{ route('firewall.dashboard') }}')"
-                    class="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
-                >
-                    Go to Dashboard
-                </button>
-                <button 
-                    onclick="navigateTo('{{ route('firewall.index') }}')"
-                    class="flex-1 px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-900 font-semibold rounded-lg transition-all border border-slate-200"
-                >
+        <!-- Actions -->
+        <div class="flex gap-3 justify-center mb-6">
+            <button onclick="navigateTo('{{ route('firewall.dashboard') }}')" class="py-3 px-8 rounded-xl text-base font-bold text-white transition-all" style="background: linear-gradient(135deg, #00c8ff, #0090cc); box-shadow: 0 0 20px rgba(0,200,255,0.3);">
+                Dashboard
+            </button>
+            <form method="POST" action="{{ route('firewall.quick-scan') }}" class="inline">
+                @csrf
+                <button type="submit" class="py-3 px-8 rounded-xl text-base font-bold text-white transition-all" style="background: rgba(0,200,255,0.12); border: 1px solid rgba(0,200,255,0.3);">
                     New Scan
                 </button>
-            </div>
-
-            <!-- Auto redirect -->
-            <p class="text-xs text-slate-500 mt-6 animate-pulse">
-                Redirecting in <span id="countdown" class="font-semibold">5</span> seconds...
-            </p>
+            </form>
         </div>
+
+        <p class="text-xs text-slate-500">Redirecting to dashboard in <span id="countdown">5</span>s</p>
     </div>
 </div>
 
 <script>
-    let countdown = 5;
-    const countdownElement = document.getElementById('countdown');
-    
-    const interval = setInterval(() => {
-        countdown--;
-        countdownElement.textContent = countdown;
-        
-        if (countdown <= 0) {
-            clearInterval(interval);
-            window.location.href = '{{ route('firewall.dashboard') }}';
-        }
+    let count = 5;
+    const cd = setInterval(() => {
+        count--;
+        document.getElementById('countdown').textContent = count;
+        if (count <= 0) { clearInterval(cd); window.location.href = '{{ route("firewall.dashboard") }}'; }
     }, 1000);
-
-    function navigateTo(url) {
-        clearInterval(interval);
-        const content = document.getElementById('app');
-        content.classList.add('page-exit-active');
-        setTimeout(() => {
-            window.location.href = url;
-        }, 300);
-    }
 </script>
 @endsection

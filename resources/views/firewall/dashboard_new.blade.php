@@ -27,7 +27,7 @@
                     <p class="text-xs font-semibold text-slate-600 uppercase mb-4">Network Location</p>
                     <div class="space-y-3">
                         <div>
-                            <p class="text-xs text-slate-500 mb-1">Public IP</p>
+                            <p class="text-xs text-slate-500 mb-1">Private IP</p>
                             <p class="text-lg font-bold text-slate-900 break-all" id="dashboardIp">{{ $ip ?? '--' }}</p>
                         </div>
                         <div>
