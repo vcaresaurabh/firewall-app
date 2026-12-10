@@ -79,7 +79,22 @@
     function save(sub) {
         var json = sub.toJSON();
         var enc = (PushManager.supportedContentEncodings || ['aes128gcm'])[0];
-        return post(SUBSCRIBE_URL, { endpoint: json.endpoint, keys: json.keys, contentEncoding: enc });
+        return post(SUBSCRIBE_URL, {
+            endpoint: json.endpoint, keys: json.keys, contentEncoding: enc,
+            mobile: isMobile(), installed: isInstalled()
+        });
+    }
+
+    function isMobile() {
+        if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') return navigator.userAgentData.mobile;
+        return /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+    }
+
+    // Opened from a Chrome shortcut / installed app (its own window) rather than a normal tab
+    function isInstalled() {
+        return ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay'].some(function (m) {
+            return window.matchMedia('(display-mode: ' + m + ')').matches;
+        }) || navigator.standalone === true;
     }
 
     var registration = supported ? navigator.serviceWorker.register('/sw.js', { scope: '/' }) : Promise.reject('unsupported');
@@ -130,8 +145,10 @@
 
     // Already allowed: keep the server copy fresh once per browser session
     if (Notification.permission === 'granted') {
-        if (!sessionStorage.getItem('www-push-synced')) {
-            subscribe().then(function () { sessionStorage.setItem('www-push-synced', '1'); }).catch(function () {});
+        // Separate key per window type, so opening the Chrome shortcut also reports "installed"
+        var syncKey = 'www-push-synced-' + (isInstalled() ? 'app' : 'tab');
+        if (!sessionStorage.getItem(syncKey)) {
+            subscribe().then(function () { sessionStorage.setItem(syncKey, '1'); }).catch(function () {});
         }
         return;
     }

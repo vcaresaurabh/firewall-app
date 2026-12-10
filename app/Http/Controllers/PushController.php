@@ -18,16 +18,32 @@ class PushController extends Controller
             'keys.p256dh' => ['required', 'string', 'max:255'],
             'keys.auth' => ['required', 'string', 'max:255'],
             'contentEncoding' => ['nullable', 'string', 'in:aes128gcm,aesgcm'],
+            'mobile' => ['nullable', 'boolean'],
+            'installed' => ['nullable', 'boolean'],
         ]);
 
+        $ua = (string) $request->userAgent();
+        $agent = PushSubscription::describeAgent($ua);
+        $hash = PushSubscription::hashEndpoint($data['endpoint']);
+        $existing = PushSubscription::where('endpoint_hash', $hash)->first();
+        $mobile = $request->has('mobile')
+            ? $request->boolean('mobile')
+            : in_array($agent['os'], ['Android', 'iOS'], true);
+
         $sub = PushSubscription::updateOrCreate(
-            ['endpoint_hash' => PushSubscription::hashEndpoint($data['endpoint'])],
+            ['endpoint_hash' => $hash],
             [
                 'endpoint' => $data['endpoint'],
                 'public_key' => $data['keys']['p256dh'],
                 'auth_token' => $data['keys']['auth'],
                 'content_encoding' => $data['contentEncoding'] ?? 'aes128gcm',
-                'user_agent' => Str::limit((string) $request->userAgent(), 500, ''),
+                'user_agent' => Str::limit($ua, 500, ''),
+                'platform' => $mobile ? 'mobile' : 'desktop',
+                'os' => $agent['os'],
+                'browser' => $agent['browser'],
+                // The browser tab and the Chrome shortcut share one subscription: once opened as a shortcut, keep the mark
+                'installed' => ($existing?->installed ?? false) || $request->boolean('installed'),
+                'last_seen_at' => now(),
             ]
         );
 

@@ -29,4 +29,11 @@ return [
     // Icons shown in the notification
     'icon' => '/images/push/icon-192.png',
     'badge' => '/images/push/badge-72.png',
+
+    // Admin panel at /admin/push (hidden with a 404 until ADMIN_PASSWORD_HASH is set; php artisan push:admin-password)
+    'admin' => [
+        'password_hash' => env('ADMIN_PASSWORD_HASH'),
+        // Seconds without activity before the admin has to log in again
+        'idle' => (int) env('ADMIN_IDLE', 1800),
+    ],
 ];

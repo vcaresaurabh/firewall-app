@@ -4,12 +4,29 @@ Notifications reach Chrome on Android phones and on desktops (Windows, macOS, Li
 Chrome delivers them through Google's push service (Firebase Cloud Messaging). The browser chooses the endpoint itself,
 so no Firebase project is needed, only a VAPID key pair.
 
+## Try it in a GitHub Codespace (quickest link)
+
+On GitHub: **Code → Codespaces → Create codespace on feature/wwwebtech-push**. The setup in `.devcontainer/`
+installs everything, creates the push keys and a random admin password, and starts the app on port 8000.
+The terminal prints the site link, the admin link (`/admin/push`) and the admin password
+(also saved in `storage/app/admin-password.txt`). To open it on a phone, set port 8000 to **Public** in the
+**Ports** tab (right-click → Port visibility → Public).
+
 ## Setup (once per server)
 
 1. `composer require minishlink/web-push` (the sending library)
-2. `php artisan push:vapid`, then paste the three `VAPID_*` lines it prints into `.env`
-3. `php artisan migrate` (creates `push_subscriptions`)
-4. `php artisan config:clear`
+2. `php artisan push:vapid`, then paste the `VAPID_*` lines it prints into `.env`
+3. `php artisan push:admin-password`, then paste the `ADMIN_PASSWORD_HASH` line into `.env`
+4. `php artisan migrate` (creates `push_subscriptions` and `push_messages`)
+5. `php artisan config:clear`
+
+## Admin panel
+
+`/admin/push`, with its own password (separate from the vault gate). It returns 404 until `ADMIN_PASSWORD_HASH` is set.
+
+- Counts of devices: all, phones, computers, and those opened from a Chrome shortcut / installed app
+- Send form with title, message, page to open, and target: all, phones, computers, Chrome shortcut, or one device
+- Live preview, device list with **Test** and **Remove**, and a history of sent notifications
 
 The site must be served over HTTPS (localhost also works for testing).
 Do not change the VAPID keys later: every existing subscription stops working.
@@ -34,7 +51,8 @@ opens when the visitor clicks **Allow**. "Not now" hides it for 7 days. Page scr
 ```bash
 php artisan push:send "Speed test finished" "Download 182 Mbps, upload 64 Mbps" --url=/dashboard
 php artisan push:send "Maintenance tonight" "The dashboard is offline 02:00–02:30 IST" --tag=maintenance
-php artisan push:send "Test" "Only to one device" --id=12
+php artisan push:send "Test" "Only to one device" --target=device:12
+php artisan push:send "New guide" "Open the app" --target=installed
 ```
 
 Subscriptions that Chrome reports as gone (404/410) are deleted automatically.

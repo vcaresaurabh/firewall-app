@@ -5,6 +5,8 @@ use App\Http\Controllers\FirewallController;
 use App\Http\Controllers\GateController;
 use App\Http\Middleware\MockGate;
 use App\Http\Controllers\PushController;
+use App\Http\Controllers\AdminPushController;
+use App\Http\Middleware\PushAdmin;
 
 Route::get('/gate', [GateController::class, 'show'])->name('gate.show');
 Route::post('/gate', [GateController::class, 'attempt'])->middleware('throttle:30,1')->name('gate.attempt');
@@ -15,6 +17,20 @@ Route::post('/gate/leave', [GateController::class, 'leave'])->middleware('thrott
 
 // Chrome push: the service worker reports rotated subscriptions here (no CSRF token or gate there; see bootstrap/app.php)
 Route::post('/push/resubscribe', [PushController::class, 'resubscribe'])->middleware('throttle:20,1')->name('push.resubscribe');
+
+// Push admin panel: its own password (ADMIN_PASSWORD_HASH), not the vault gate
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AdminPushController::class, 'loginForm'])->name('login');
+    Route::post('/login', [AdminPushController::class, 'login'])->middleware('throttle:20,1')->name('login.attempt');
+    Route::post('/logout', [AdminPushController::class, 'logout'])->name('logout');
+
+    Route::middleware([PushAdmin::class, 'throttle:120,1'])->group(function () {
+        Route::get('/push', [AdminPushController::class, 'index'])->name('push');
+        Route::post('/push/send', [AdminPushController::class, 'send'])->middleware('throttle:20,1')->name('push.send');
+        Route::post('/push/devices/{device}/test', [AdminPushController::class, 'test'])->middleware('throttle:20,1')->name('push.test');
+        Route::delete('/push/devices/{device}', [AdminPushController::class, 'destroy'])->name('push.destroy');
+    });
+});
 
 Route::middleware([MockGate::class, 'throttle:300,1'])->group(function () {
     // Chrome push subscriptions from the opt-in card (partials/push)

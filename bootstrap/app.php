@@ -13,6 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // The push service worker cannot send a CSRF token
         $middleware->validateCsrfTokens(except: ['push/resubscribe']);
+
+        // Only behind a known HTTPS proxy (GitHub Codespaces, a load balancer). Leave unset otherwise:
+        // trusting forwarded headers from anyone lets visitors fake their IP and dodge rate limits.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
