@@ -1,0 +1,77 @@
+/* ==========================================================================
+   live · pages
+   Shared page skins that used to be repeated inline in several views (the layout has no @stack):
+     .lvs  scan pages   (quick-scan-loading, full-scan-loading, cleanup-scan-loading, junk-removal-loading)
+     .lvr  result pages (quick-result, full-result, cleanup-result, junk-removal-result)
+   Frame-neutral: colour, depth and motion only. Per-page values that differ (the scan titles' frame-keeper
+   padding) stay in a one-line <style> in each view. Loaded after components.css, before motion.css.
+   ========================================================================== */
+
+/* ---------- Scan pages ---------- */
+.lvs .lvs-track { box-shadow: var(--inset-shadow); }
+.lvs .lvs-track > .lvs-bar { background: linear-gradient(90deg, var(--accent) 0%, var(--cyan) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.32); }
+.lvs .lvs-track > .lvs-bar.is-done { background: linear-gradient(90deg, rgb(var(--green-rgb) / 0.78) 0%, var(--green) 100%); }
+/* Card-title icon: a 20px depth tile drawn behind the 14px glyph (pseudo-element, no box change) */
+.lvs .lvs-ttl { position: relative; }
+.lvs .lvs-ttl::before {
+    content: ""; position: absolute; left: -3px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 6px;
+    background:
+        radial-gradient(120% 85% at 28% 0%, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0) 58%),
+        linear-gradient(155deg, var(--tone, var(--accent)) 0%, var(--tone-fill, var(--accent-fill)) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.18), 0 2px 5px rgba(0,20,60,0.22);
+    animation: lvpop .75s var(--ease-pop) .32s both;
+}
+.lvs .lvs-ttl > svg { position: relative; color: #FFFFFF; filter: drop-shadow(0 0.5px 0.5px rgba(0,0,0,0.25)); animation: lvpop .75s var(--ease-pop) .32s both; }
+/* scan.log console: always dark, a faint neutral lift in the corner, a slow scan line while running */
+.lvs .lvs-console { position: relative; overflow: hidden; background: radial-gradient(420px 220px at 100% 0%, rgb(255 255 255 / 0.045), transparent 70%), var(--console); }
+.lvs .lvs-console.is-running::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, transparent 38%, rgb(255 255 255 / 0.04) 50%, transparent 62%);
+    transform: translate3d(0, -62%, 0);
+    animation: lvs-scanline 6s var(--ease-inout) 1.2s infinite backwards;
+}
+@keyframes lvs-scanline { from { transform: translate3d(0, -62%, 0); } to { transform: translate3d(0, 62%, 0); } }
+.lvs .lvs-tl { box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.25); }
+.lvs .lvs-tl--r { background: #FF5F57; }
+.lvs .lvs-tl--y { background: #FEBC2E; }
+.lvs .lvs-tl--g { background: #28C840; }
+.lvs .lvs-file { color: var(--console-ink); }
+.lvs .lvs-log { color: var(--console-ink); }
+.lvs .lvs-tag { color: var(--accent-text); font-weight: 600; }
+.lvs .lvs-tag--ok { color: var(--green-text); }
+.lvs .lv-badge { letter-spacing: -0.012em; }
+/* Ambient orb behind the page: neutral grey, no colour wash */
+.lvs .lvs-ambient { background-color: rgb(var(--gray-rgb) / 0.07); }
+/* Network Details rows: a value that wraps on a phone ("Pune, / Maharashtra") aligns right like an iOS list value */
+.lvs .lvs-kv > :last-child { text-align: right; }
+/* Title: Apple semibold display. Each view adds its own invisible right padding (frame keeper: gives the
+   title + pill row the old natural width so the title wraps at the same phone widths as the original). */
+.lvs h2.lv-display { font-weight: 600; letter-spacing: -0.018em; }
+
+/* ---------- Result pages ---------- */
+/* Hairline dividers between the stats, centred in the gap-4 gutter (pseudo-elements: no box change) */
+.lvr .lvr-stats > * { position: relative; }
+.lvr .lvr-stats > * + *::before { content: ""; position: absolute; left: -8.5px; top: 10%; bottom: 10%; width: 1px; background: var(--line); }
+/* Card entrance after the hero (the layout staggers cards from 0 ms) */
+.lvr .lvr-c1 { --d: 220ms !important; }
+.lvr .lvr-c2 { --d: 300ms !important; }
+/* Capsule buttons: tracking keeps each label's original width; lv-btn clips (overflow: hidden), which would let a
+   squeezed flex row shrink it below its label: keep the label width */
+.lvr .lvr-btn { letter-spacing: 0.007em; min-width: min-content; }
+.lvr .lvr-btn--wide { letter-spacing: 0.017em; }
+/* Stat numbers: bold figures, neutral tracking at 24px (keeps the original line breaks of the narrow 390px columns) */
+.lvr .lvr-stats .lv-display { letter-spacing: 0; font-weight: 700; }
+/* Full scan report rows: hairline separators, staggered entrance, the kit's filled check badge */
+.lvr .lvr-row { border-color: var(--line); }
+.lvr .lvr-rows > * { animation: lvrise .8s var(--ease-out) both; }
+.lvr .lvr-rows > :nth-child(1) { animation-delay: 380ms; }
+.lvr .lvr-rows > :nth-child(2) { animation-delay: 440ms; }
+.lvr .lvr-rows > :nth-child(3) { animation-delay: 500ms; }
+.lvr .lvr-rows > :nth-child(4) { animation-delay: 560ms; }
+.lvr .lvr-rows > :nth-child(5) { animation-delay: 620ms; }
+.lvr .lvr-check { vertical-align: -0.14em; }
+.lvr .lvr-check .lvr-check-disc { fill: var(--green); }
+.lvr .lvr-check .lvr-check-mark { stroke: #FFFFFF; }
+
+/* ---------- Reduced motion (motion.css stops the animations; hide the sweeps) ---------- */
+@media (prefers-reduced-motion: reduce) { .lvs .lvs-console::after { display: none; } }

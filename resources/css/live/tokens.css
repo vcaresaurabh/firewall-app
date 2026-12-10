@@ -1,0 +1,224 @@
+/* ==========================================================================
+   live · tokens
+   Colour, depth, type and motion tokens for the LIVE-VERSION re-skin.
+   Values come from the new Apple-HIG design (firewall-app resources/css/sec/tokens.css,
+   kit "Dashboard UI Kit updated.html"); names match the kit so kit CSS can be copied as is.
+
+   Theme: <html data-theme="dark|light"> (set before first paint by partials/live-head).
+   Dark is the default (also when JavaScript is off): :root carries the dark values,
+   :root[data-theme="light"] overrides them.
+
+   Every colour that Tailwind or rgba() needs with an alpha has a "-rgb" twin holding the
+   channels ("0 145 255"), used as rgb(var(--accent-rgb) / 0.15).
+
+   Additions to the kit (live only, for WCAG AA on this UI):
+     --ink2 / --ink3-text   solid secondary / tertiary text greys (AA on card, page and inset)
+     --<tone>-text          coloured text that passes AA on cards (light theme uses deeper shades)
+     --<tone>-fill(-2)      button fills that pass AA with white text (gradient top / bottom)
+     --card-border / --card-shadow   the kit --card-edge split into a 1px border (kept so boxes keep
+                            their size) + shadow
+     --page-bg              neutral Apple grey page gradient (user, 2026-11-03: no blue wash, no grid)
+     --card-surface         premium card fill: a soft top-to-bottom gradient + inner top highlight (in --card-shadow)
+   ========================================================================== */
+
+:root {
+    /* ---------- Surfaces ---------- */
+    --bg: #0B0B0D;                 --bg-rgb: 11 11 13;
+    --bg-elevated: #161618;
+    /* Page: neutral graphite gradient (black → #161618), a faint lift at the top, soft vignette. No colour. */
+    --page-bg:
+        radial-gradient(1200px 560px at 50% -12%, rgba(255,255,255,0.055), rgba(255,255,255,0) 70%),
+        radial-gradient(150% 110% at 50% 30%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.38) 100%),
+        linear-gradient(180deg, #050506 0%, #0D0D0F 45%, #161618 100%);
+    --bg-end: #161618;             /* the gradient's last stop: continues it seamlessly past the viewport */
+    --card: rgba(28,28,30,0.84);
+    --card-surface: linear-gradient(180deg, #1C1C1E 0%, #161618 100%);
+    --card-solid: #1C1C1E;         --card-solid-rgb: 28 28 30;
+    --surface: #1C1C1E;
+    --surface2: #2C2C2E;           --surface2-rgb: 44 44 46;
+    --field: rgba(118,118,128,0.24);
+    --fill: rgba(118,118,128,0.24);
+    --inset: rgba(118,118,128,0.14);          /* recessed panel inside a card (speed figures, stat boxes) */
+    --inset-shadow: inset 0 1px 2px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.04);
+    --track: #333336;              --track-rgb: 51 51 54;      /* progress / meter track */
+    --overlay: rgba(0,0,0,0.55);
+
+    /* ---------- Ink and lines ---------- */
+    --ink: #FFFFFF;                --ink-rgb: 255 255 255;
+    --ink-soft: #D1D1D6;           --ink-soft-rgb: 209 209 214; /* slate-300 */
+    --ink2: #AEAEB2;               --ink2-rgb: 174 174 178;     /* secondary text (kit: rgba(235,235,245,0.6)) */
+    --ink3-text: #98989D;          --ink3-text-rgb: 152 152 157;/* tertiary text, still AA */
+    --ink3: rgba(235,235,245,0.3);                              /* kit: decorative only (placeholders, rules) */
+    --line: rgba(84,84,88,0.45);
+    --sep: rgba(84,84,88,0.6);     --sep-rgb: 84 84 88;
+
+    /* ---------- Neutral ramp (Apple system greys, dark) ---------- */
+    --gray: #8E8E93;   --gray-rgb: 142 142 147;
+    --gray2: #636366;  --gray2-rgb: 99 99 102;
+    --gray3: #48484A;  --gray3-rgb: 72 72 74;
+    --gray4: #3A3A3C;  --gray4-rgb: 58 58 60;
+    --gray5: #2C2C2E;  --gray5-rgb: 44 44 46;
+    --gray6: #1C1C1E;  --gray6-rgb: 28 28 30;
+
+    /* ---------- Tones: base (kit) · -text (AA text on cards) · -fill/-fill-2 (AA with white text) ---------- */
+    --accent: #0091FF;  --accent-rgb: 0 145 255;   --accent-text: #3D9DFF;  --accent-text-rgb: 61 157 255;   --accent-fill: #0071E3; --accent-fill-2: #005BBF; --accent-fill-rgb: 0 113 227;
+    --cyan: #3CD3FE;    --cyan-rgb: 60 211 254;    --cyan-text: #3CD3FE;    --cyan-text-rgb: 60 211 254;    --cyan-fill: #0077A3;   --cyan-fill-2: #00638A;   --cyan-fill-rgb: 0 119 163;
+    --teal: #00D2E0;    --teal-rgb: 0 210 224;     --teal-text: #00D2E0;    --teal-text-rgb: 0 210 224;     --teal-fill: #00808A;   --teal-fill-2: #006A73;   --teal-fill-rgb: 0 128 138;
+    --green: #30D158;   --green-rgb: 48 209 88;    --green-text: #30D158;   --green-text-rgb: 48 209 88;    --green-fill: #1E8238;  --green-fill-2: #176B2D;  --green-fill-rgb: 30 130 56;
+    --yellow: #FFD600;  --yellow-rgb: 255 214 0;   --yellow-text: #FFD60A;  --yellow-text-rgb: 255 214 10;  --yellow-fill: #9A6A00; --yellow-fill-2: #7F5700; --yellow-fill-rgb: 154 106 0;
+    --orange: #FF9230;  --orange-rgb: 255 146 48;  --orange-text: #FF9F0A;  --orange-text-rgb: 255 159 10;  --orange-fill: #C9480B; --orange-fill-2: #A93A06; --orange-fill-rgb: 201 72 11;
+    --red: #FF4245;     --red-rgb: 255 66 69;      --red-text: #FF6961;     --red-text-rgb: 255 105 97;     --red-fill: #D70015;    --red-fill-2: #B30012;    --red-fill-rgb: 215 0 21;
+    --pink: #FF375F;    --pink-rgb: 255 55 95;     --pink-text: #FF6482;    --pink-text-rgb: 255 100 130;   --pink-fill: #D30F45;   --pink-fill-2: #B00C39;   --pink-fill-rgb: 211 15 69;
+    --indigo: #6D7CFF;  --indigo-rgb: 109 124 255; --indigo-text: #8E96FF;  --indigo-text-rgb: 142 150 255; --indigo-fill: #5856D6; --indigo-fill-2: #4744BD; --indigo-fill-rgb: 88 86 214;
+    --purple: #DB34F2;  --purple-rgb: 219 52 242;  --purple-text: #DA8FFF;  --purple-text-rgb: 218 143 255; --purple-fill: #9B2BB0; --purple-fill-2: #82229A; --purple-fill-rgb: 155 43 176;
+
+    /* Kit tints */
+    --accent-tint: rgba(0,145,255,0.18);
+    --indigo-tint: rgba(109,124,255,0.18);
+    --ok-bg: rgba(48,209,88,0.18);
+    --warn-bg: rgba(255,146,48,0.18);
+    --mid-bg: rgba(255,214,0,0.16);
+    --bad-bg: rgba(255,66,69,0.18);
+    --info-bg: rgba(0,145,255,0.18);
+
+    /* ---------- Ambient background (neutral since the user's grey-background request; no blue wash) ---------- */
+    --glow-a: rgba(255,255,255,0.05);
+    --glow-b: rgba(255,255,255,0);
+    --glow-red: rgba(255,66,69,0.20);
+    --grid: rgba(255,255,255,0.06);
+    --grid-line: rgba(255,255,255,0.04);       /* .bg-grid neutral grey hairlines (user: keep the square grid, grey) */
+    --map-dot: rgba(235,235,245,0.18);
+    --skel: rgba(118,118,128,0.22);
+    --skel-hi: rgba(255,255,255,0.08);
+
+    /* ---------- Depth ---------- */
+    --card-edge: 0 0 0 0.5px rgba(255,255,255,0.09),inset 0 1px 0 rgba(255,255,255,0.06),0 18px 44px rgba(0,0,0,0.5);
+    /* Cards float: hairline edge (the 1px border), inner top highlight, a contact shadow and a deep soft drop */
+    --card-border: rgba(255,255,255,0.085);
+    --card-border-hover: rgba(255,255,255,0.14);
+    --card-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.45), 0 18px 44px rgba(0,0,0,0.55);
+    --card-shadow-hover: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 4px rgba(0,0,0,0.5), 0 28px 64px rgba(0,0,0,0.66);
+    --tile-depth: inset 0 1px 0 rgba(255,255,255,0.3),inset 0 -2px 0 rgba(0,0,0,0.25),0 6px 16px rgba(0,0,0,0.45);
+    --tile-edge: #2C2C2E;
+    --btn-depth: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -1px 0 rgba(0,0,0,0.18);
+    --focus-ring: 0 0 0 3px rgba(0,145,255,0.55);
+
+    /* Hero panel (always-dark blue, both themes) */
+    --hero: linear-gradient(115deg,#051442 0%,#032A87 40%,#004593 75%,#02578B 100%);
+    --hero-glint: radial-gradient(520px 300px at 88% 0%,rgba(94,217,254,0.14),transparent 70%);
+    --hero-text: linear-gradient(180deg,#FFFFFF 0%,#CFE2FF 100%);
+    --brand-text: linear-gradient(90deg,#2997FF 0%,#7D7AFF 100%);                /* .lv-brand-text (Apple blue → indigo, no glow) */
+
+    /* Controls */
+    --seg-on: #636366;
+    --seg-shadow: 0 3px 8px rgba(0,0,0,0.12),0 3px 1px rgba(0,0,0,0.04);
+    --toggle-off: rgba(120,120,128,0.32);
+
+    /* Console (scan.log) */
+    --console: #05080F;
+    --console-ink: #C9D7F2;
+    --console-dim: rgba(201,215,242,0.6);
+    --globe-fill: rgba(28,28,30,0.92);
+
+    /* ---------- Type ---------- */
+    --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', Inter, 'Helvetica Neue', Arial, sans-serif;
+    --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', Inter, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+    /* ---------- Motion (kit easings) ---------- */
+    --ease-out: cubic-bezier(0.22,1,0.36,1);     /* rise, fade, grow, hovers */
+    --ease-pop: cubic-bezier(0.34,1.56,0.64,1);  /* pop, press release */
+    --ease-inout: cubic-bezier(0.45,0,0.55,1);   /* sheen, scanline */
+    --ease-draw: cubic-bezier(0.33,1,0.68,1);    /* draw, rings */
+
+    color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+    --bg: #F5F5F7;                 --bg-rgb: 245 245 247;
+    --bg-elevated: #FFFFFF;
+    /* Page: Apple's neutral grey (#F5F5F7 → #ECECF0), a soft white lift at the top, faint neutral vignette. No blue. */
+    --page-bg:
+        radial-gradient(1200px 560px at 50% -12%, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%),
+        radial-gradient(150% 110% at 50% 30%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.035) 100%),
+        linear-gradient(180deg, #F5F5F7 0%, #F0F0F3 50%, #ECECF0 100%);
+    --bg-end: #ECECF0;
+    --card: rgba(255,255,255,0.86);
+    --card-surface: linear-gradient(180deg, #FFFFFF 0%, #F9F9FB 100%);
+    --card-solid: #FFFFFF;         --card-solid-rgb: 255 255 255;
+    --surface: #FFFFFF;
+    --surface2: #F2F2F7;           --surface2-rgb: 242 242 247;
+    --field: rgba(118,118,128,0.12);
+    --fill: rgba(118,118,128,0.14);
+    --inset: rgba(118,118,128,0.08);
+    --inset-shadow: inset 0 1px 2px rgba(0,0,0,0.06), inset 0 0 0 1px rgba(0,0,0,0.03);
+    --track: #E5E5EA;              --track-rgb: 229 229 234;
+    --overlay: rgba(0,0,0,0.28);
+
+    --ink: #1D1D1F;                --ink-rgb: 29 29 31;
+    --ink-soft: #3A3A3C;           --ink-soft-rgb: 58 58 60;
+    --ink2: #5A5A5F;               --ink2-rgb: 90 90 95;        /* kit: rgba(60,60,67,0.75) */
+    --ink3-text: #646469;          --ink3-text-rgb: 100 100 105;
+    --ink3: rgba(60,60,67,0.3);
+    --line: rgba(60,60,67,0.12);
+    --sep: rgba(60,60,67,0.2);     --sep-rgb: 198 198 200;
+
+    --gray: #8E8E93;   --gray-rgb: 142 142 147;
+    --gray2: #AEAEB2;  --gray2-rgb: 174 174 178;
+    --gray3: #C7C7CC;  --gray3-rgb: 199 199 204;
+    --gray4: #D1D1D6;  --gray4-rgb: 209 209 214;
+    --gray5: #E5E5EA;  --gray5-rgb: 229 229 234;
+    --gray6: #F2F2F7;  --gray6-rgb: 242 242 247;
+
+    --accent: #0088FF;  --accent-rgb: 0 136 255;   --accent-text: #0060C0;  --accent-text-rgb: 0 96 192;    --accent-fill: #0071E3; --accent-fill-2: #005BBF; --accent-fill-rgb: 0 113 227;
+    --cyan: #00C0E8;    --cyan-rgb: 0 192 232;     --cyan-text: #006A9A;    --cyan-text-rgb: 0 106 154;     --cyan-fill: #0077A3;   --cyan-fill-2: #00638A;   --cyan-fill-rgb: 0 119 163;
+    --teal: #00C3D0;    --teal-rgb: 0 195 208;     --teal-text: #00727A;    --teal-text-rgb: 0 114 122;     --teal-fill: #00808A;   --teal-fill-2: #006A73;   --teal-fill-rgb: 0 128 138;
+    --green: #34C759;   --green-rgb: 52 199 89;    --green-text: #1A7230;   --green-text-rgb: 26 114 48;    --green-fill: #1E8238;  --green-fill-2: #176B2D;  --green-fill-rgb: 30 130 56;
+    --yellow: #FFCC00;  --yellow-rgb: 255 204 0;   --yellow-text: #8A5D00;  --yellow-text-rgb: 138 93 0;    --yellow-fill: #9A6A00; --yellow-fill-2: #7F5700; --yellow-fill-rgb: 154 106 0;
+    --orange: #FF8D28;  --orange-rgb: 255 141 40;  --orange-text: #B33B00;  --orange-text-rgb: 179 59 0;    --orange-fill: #C9480B; --orange-fill-2: #A93A06; --orange-fill-rgb: 201 72 11;
+    --red: #FF383C;     --red-rgb: 255 56 60;      --red-text: #C80013;     --red-text-rgb: 200 0 19;       --red-fill: #D70015;    --red-fill-2: #B30012;    --red-fill-rgb: 215 0 21;
+    --pink: #FF2D55;    --pink-rgb: 255 45 85;     --pink-text: #C9083E;    --pink-text-rgb: 201 8 62;      --pink-fill: #D30F45;   --pink-fill-2: #B00C39;   --pink-fill-rgb: 211 15 69;
+    --indigo: #6155F5;  --indigo-rgb: 97 85 245;   --indigo-text: #4B45D6;  --indigo-text-rgb: 75 69 214;   --indigo-fill: #5856D6; --indigo-fill-2: #4744BD; --indigo-fill-rgb: 88 86 214;
+    --purple: #CB30E0;  --purple-rgb: 203 48 224;  --purple-text: #8944AB;  --purple-text-rgb: 137 68 171;  --purple-fill: #9B2BB0; --purple-fill-2: #82229A; --purple-fill-rgb: 155 43 176;
+
+    --accent-tint: rgba(0,136,255,0.12);
+    --indigo-tint: rgba(97,85,245,0.12);
+    --ok-bg: rgba(52,199,89,0.14);
+    --warn-bg: rgba(255,141,40,0.14);
+    --mid-bg: rgba(255,204,0,0.18);
+    --bad-bg: rgba(255,56,60,0.12);
+    --info-bg: rgba(0,136,255,0.12);
+
+    --glow-a: rgba(255,255,255,0.9);
+    --glow-b: rgba(255,255,255,0);
+    --glow-red: rgba(255,56,60,0.12);
+    --grid: rgba(0,0,0,0.07);
+    --grid-line: rgba(0,0,0,0.042);
+    --map-dot: rgba(60,60,67,0.26);
+    --skel: rgba(118,118,128,0.12);
+    --skel-hi: rgba(255,255,255,0.9);
+
+    --card-edge: 0 0 0 0.5px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04),0 14px 36px rgba(0,30,90,0.07);
+    --card-border: rgba(0,0,0,0.06);
+    --card-border-hover: rgba(0,0,0,0.08);
+    --card-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(0,0,0,0.04), 0 8px 20px rgba(0,30,90,0.06), 0 24px 48px rgba(0,30,90,0.08);
+    --card-shadow-hover: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px rgba(0,0,0,0.05), 0 14px 28px rgba(0,30,90,0.09), 0 32px 64px rgba(0,30,90,0.12);
+    --tile-depth: inset 0 1px 0 rgba(255,255,255,0.35),inset 0 -2px 0 rgba(0,0,0,0.12),0 6px 14px rgba(0,30,90,0.18);
+    --tile-edge: #D1D1D6;
+    --btn-depth: inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -1px 0 rgba(0,0,0,0.12);
+    --focus-ring: 0 0 0 3px rgba(0,136,255,0.5);
+
+    --hero: linear-gradient(115deg,#0A2366 0%,#0B3A9E 42%,#0058C2 78%,#0A6FD6 100%);
+    --hero-glint: radial-gradient(520px 300px at 88% 0%,rgba(94,217,254,0.18),transparent 70%);
+    --brand-text: linear-gradient(90deg,#0071E3 0%,#5E5CE6 100%);
+
+    --seg-on: #FFFFFF;
+    --toggle-off: rgba(120,120,128,0.16);
+
+    --console: #0B1222;
+    --console-ink: #D6E4FF;
+    --console-dim: rgba(214,228,255,0.6);
+    --globe-fill: rgba(255,255,255,0.9);
+
+    color-scheme: light;
+}

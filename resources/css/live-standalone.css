@@ -1,0 +1,8 @@
+/* Tokens + live parts WITHOUT Tailwind, for standalone pages that are not on the layout
+   (resources/views/gate.blade.php): @vite(['resources/css/live-standalone.css']).
+   No preflight: the page keeps its own reset. See docs/live-reskin.md. */
+@import './live/tokens.css';
+@import './live/base.css';
+@import './live/components.css';
+@import './live/pages.css';
+@import './live/motion.css';

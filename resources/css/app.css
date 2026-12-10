@@ -1,3 +1,13 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* LIVE-VERSION styles. Order matters:
+   tokens → Tailwind preflight → live base → Tailwind components/utilities → live components → shared page skins → motion.
+   live components come after the utilities on purpose (an .lv-btn keeps its white label even if the
+   markup still says text-white); they never set box sizes, so utilities keep the frame.
+   See docs/live-reskin.md. */
+@import './live/tokens.css';
+@import 'tailwindcss/base';
+@import './live/base.css';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+@import './live/components.css';
+@import './live/pages.css';
+@import './live/motion.css';

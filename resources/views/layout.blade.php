@@ -4,88 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @if(config('app.mock_gate.hash'))
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    @endif
     <title>Cisco Network Security Protection</title>
+    @include('partials.live-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    {{-- Frame rules of this layout (unchanged from the original): the page scrolls inside #app's child --}}
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { width: 100%; height: 100%; font-family: 'Inter', sans-serif; }
-        body { background: #0a0e1a; color: #e2e8f0; overflow: hidden; }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(15,23,42,0.5); }
-        ::-webkit-scrollbar-thumb { background: rgba(0,200,255,0.3); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(0,200,255,0.5); }
-        .glass-card {
-            background: rgba(10, 18, 36, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(0, 200, 255, 0.15);
-            border-radius: 16px;
-            transition: all 0.3s ease;
-        }
-        .glass-card:hover {
-            border-color: rgba(0, 200, 255, 0.35);
-            box-shadow: 0 0 30px rgba(0, 200, 255, 0.08);
-        }
-        .text-cyan-400 { color: #00c8ff; }
-        .border-cyan-glow { border-color: rgba(0, 200, 255, 0.3); }
-        .bg-grid {
-            background-image:
-                linear-gradient(rgba(0,200,255,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0,200,255,0.03) 1px, transparent 1px);
-            background-size: 40px 40px;
-        }
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); opacity: 1; }
-            100% { transform: scale(1.8); opacity: 0; }
-        }
-        @keyframes fadeSlideIn {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-enter { animation: fadeSlideIn 0.5s ease-out; }
-        @keyframes progress-glow {
-            0%, 100% { box-shadow: 0 0 8px rgba(0,200,255,0.4); }
-            50% { box-shadow: 0 0 20px rgba(0,200,255,0.8); }
-        }
-        .progress-glow { animation: progress-glow 2s ease-in-out infinite; }
-        .btn-cyan {
-            background: linear-gradient(135deg, rgba(0,200,255,0.15), rgba(0,200,255,0.05));
-            border: 1px solid rgba(0,200,255,0.4);
-            color: #00c8ff;
-            border-radius: 10px;
-            transition: all 0.3s ease;
-        }
-        .btn-cyan:hover {
-            background: linear-gradient(135deg, rgba(0,200,255,0.25), rgba(0,200,255,0.1));
-            box-shadow: 0 0 20px rgba(0,200,255,0.2);
-            transform: translateY(-1px);
-        }
-        .btn-solid-cyan {
-            background: linear-gradient(135deg, #00c8ff, #0099cc);
-            color: #0a0e1a;
-            font-weight: 600;
-            border-radius: 10px;
-            transition: all 0.3s ease;
-        }
-        .btn-solid-cyan:hover {
-            box-shadow: 0 0 25px rgba(0,200,255,0.4);
-            transform: translateY(-1px);
-        }
-        .cisco-bars { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
-        .cisco-bars .bar { width: 3px; background: #00c8ff; border-radius: 2px; }
-
-        /* Geolocation modal */
-        .geo-overlay {
-            position: fixed; inset: 0; z-index: 9999;
-            background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
-            display: flex; align-items: center; justify-content: center;
-        }
-        .geo-modal {
-            background: rgba(10, 18, 36, 0.95); border: 1px solid rgba(0,200,255,0.25);
-            border-radius: 16px; padding: 2rem; max-width: 380px; width: 90%; text-align: center;
-        }
+        html, body { width: 100%; height: 100%; }
+        body { overflow: hidden; }
     </style>
+    {{-- Icon glyphs for scripts that write innerHTML: liveIcon('pin', 12) → <svg …> (same set as <x-live-icon>) --}}
+    <script>
+        window.LIVE_ICON_PATHS = @json($GLOBALS['__live_icon_paths'] ??= require resource_path('views/partials/live-icons.php'));
+        window.liveIcon = function (name, size, stroke, cls) {
+            var P = window.LIVE_ICON_PATHS, d = P[name] || P['info.circle'], s = size || 18;
+            var filled = /\.fill$/.test(name) || name === 'sparkle';
+            return '<svg class="lv-icon' + (cls ? ' ' + cls : '') + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false" '
+                + (filled ? 'fill="currentColor" stroke="none"' : 'fill="none" stroke="currentColor" stroke-width="' + (stroke || 2) + '" stroke-linecap="round" stroke-linejoin="round"')
+                + '><path d="' + d + '"/></svg>';
+        };
+    </script>
 </head>
 <body>
     <div id="app" class="w-full h-full">
@@ -94,14 +35,12 @@
 
     <!-- Geolocation Permission Modal -->
     <div id="geo-modal" class="geo-overlay" style="display:none;">
-        <div class="geo-modal animate-enter">
-            <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style="background: rgba(0,200,255,0.1);">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00c8ff" stroke-width="1.5">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
-                    <circle cx="12" cy="10" r="3"/>
-                </svg>
+        <div class="geo-modal animate-enter" role="dialog" aria-modal="true" aria-labelledby="geo-title">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center lv-tile lv-tone-accent lv-pop" style="--d: 120ms;">
+                {{-- The new design's pin glyph (64 px tile → 30 px glyph, 2 px stroke) --}}
+                <x-live-icon name="pin" size="30" stroke="2" />
             </div>
-            <h3 class="text-lg font-semibold text-white mb-2">Enable Location</h3>
+            <h3 id="geo-title" class="text-lg font-semibold text-white mb-2">Enable Location</h3>
             <p class="text-xs text-slate-400 mb-5">Allow location access for accurate network geolocation data and security analysis.</p>
             <div class="flex gap-3 justify-center">
                 <button onclick="requestGeolocation()" class="btn-solid-cyan px-5 py-2 text-sm">Allow</button>
@@ -111,6 +50,12 @@
     </div>
 
     <script>
+        // Staggered card entrance: each .glass-card rises 60 ms after the previous one (motion only, no layout)
+        (function () {
+            var cards = document.querySelectorAll('#app .glass-card');
+            for (var i = 0; i < cards.length; i++) cards[i].style.setProperty('--d', Math.min(i * 60, 600) + 'ms');
+        })();
+
         window.navigateTo = function(url) { window.location.href = url; };
 
         // ─── Geolocation ───
@@ -332,5 +277,6 @@
             }
         };
     </script>
+    @include('partials.gate-presence')
 </body>
 </html>

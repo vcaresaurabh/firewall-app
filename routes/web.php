@@ -2,36 +2,47 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FirewallController;
+use App\Http\Controllers\GateController;
+use App\Http\Middleware\MockGate;
 
-Route::get('/', [FirewallController::class, 'index'])->name('firewall.index');
-Route::post('/quick-scan', [FirewallController::class, 'quickScan'])->name('firewall.quick-scan');
-Route::get('/quick-scan-progress', [FirewallController::class, 'quickScanProgress'])->name('firewall.quick-scan-progress');
-Route::get('/quick-result', [FirewallController::class, 'quickScanResult'])->name('firewall.quick-result');
-Route::post('/full-scan', [FirewallController::class, 'fullScan'])->name('firewall.full-scan');
-Route::get('/full-scan-progress', [FirewallController::class, 'fullScanProgress'])->name('firewall.full-scan-progress');
-Route::get('/full-result', [FirewallController::class, 'fullScanResult'])->name('firewall.full-result');
-Route::post('/cleanup-scan', [FirewallController::class, 'cleanupScan'])->name('firewall.cleanup-scan');
-Route::get('/cleanup-scan-progress', [FirewallController::class, 'cleanupScanProgress'])->name('firewall.cleanup-scan-progress');
-Route::get('/cleanup-result', [FirewallController::class, 'cleanupScanResult'])->name('firewall.cleanup-result');
-Route::post('/junk-removal', [FirewallController::class, 'junkRemovalScan'])->name('firewall.junk-removal');
-Route::get('/junk-removal-progress', [FirewallController::class, 'junkRemovalProgress'])->name('firewall.junk-removal-progress');
-Route::get('/junk-removal-result', [FirewallController::class, 'junkRemovalResult'])->name('firewall.junk-removal-result');
-Route::get('/dashboard', [FirewallController::class, 'dashboard'])->name('firewall.dashboard');
-Route::get('/offline', [FirewallController::class, 'offline'])->name('firewall.offline');
+Route::get('/gate', [GateController::class, 'show'])->name('gate.show');
+Route::post('/gate', [GateController::class, 'attempt'])->middleware('throttle:30,1')->name('gate.attempt');
+Route::post('/gate/logout', [GateController::class, 'logout'])->name('gate.logout');
+// Presence of open pages: the vault locks again when the last page is closed (see MockGate).
+Route::post('/gate/ping', [GateController::class, 'ping'])->middleware('throttle:240,1,presence')->name('gate.ping');
+Route::post('/gate/leave', [GateController::class, 'leave'])->middleware('throttle:240,1,presence')->name('gate.leave');
 
-// API routes
-Route::prefix('api')->group(function () {
-    Route::get('/device-info', [FirewallController::class, 'getDeviceInfo'])->name('api.device-info');
-    Route::get('/measure-speed', [FirewallController::class, 'measureSpeed'])->name('api.measure-speed');
+Route::middleware([MockGate::class, 'throttle:300,1'])->group(function () {
+    Route::get('/', [FirewallController::class, 'index'])->name('firewall.index');
+    Route::post('/quick-scan', [FirewallController::class, 'quickScan'])->middleware('throttle:30,1')->name('firewall.quick-scan');
+    Route::get('/quick-scan-progress', [FirewallController::class, 'quickScanProgress'])->name('firewall.quick-scan-progress');
+    Route::get('/quick-result', [FirewallController::class, 'quickScanResult'])->name('firewall.quick-result');
+    Route::post('/full-scan', [FirewallController::class, 'fullScan'])->middleware('throttle:30,1')->name('firewall.full-scan');
+    Route::get('/full-scan-progress', [FirewallController::class, 'fullScanProgress'])->name('firewall.full-scan-progress');
+    Route::get('/full-result', [FirewallController::class, 'fullScanResult'])->name('firewall.full-result');
+    Route::post('/cleanup-scan', [FirewallController::class, 'cleanupScan'])->middleware('throttle:30,1')->name('firewall.cleanup-scan');
+    Route::get('/cleanup-scan-progress', [FirewallController::class, 'cleanupScanProgress'])->name('firewall.cleanup-scan-progress');
+    Route::get('/cleanup-result', [FirewallController::class, 'cleanupScanResult'])->name('firewall.cleanup-result');
+    Route::post('/junk-removal', [FirewallController::class, 'junkRemovalScan'])->middleware('throttle:30,1')->name('firewall.junk-removal');
+    Route::get('/junk-removal-progress', [FirewallController::class, 'junkRemovalProgress'])->name('firewall.junk-removal-progress');
+    Route::get('/junk-removal-result', [FirewallController::class, 'junkRemovalResult'])->name('firewall.junk-removal-result');
+    Route::get('/dashboard', [FirewallController::class, 'dashboard'])->name('firewall.dashboard');
+    Route::get('/offline', [FirewallController::class, 'offline'])->name('firewall.offline');
 
-    // Geolocation
-    Route::post('/update-geolocation', [FirewallController::class, 'updateGeolocation'])->name('api.update-geolocation');
+    // API routes
+    Route::prefix('api')->middleware('throttle:240,1')->group(function () {
+        Route::get('/device-info', [FirewallController::class, 'getDeviceInfo'])->name('api.device-info');
+        Route::get('/measure-speed', [FirewallController::class, 'measureSpeed'])->name('api.measure-speed');
 
-    // Client-reported network info
-    Route::post('/update-network-info', [FirewallController::class, 'updateNetworkInfo'])->name('api.update-network-info');
+        // Geolocation
+        Route::post('/update-geolocation', [FirewallController::class, 'updateGeolocation'])->name('api.update-geolocation');
 
-    // Speed Test Tracker endpoints
-    Route::get('/speed/download', [FirewallController::class, 'speedTestDownload'])->name('api.speed.download');
-    Route::post('/speed/upload', [FirewallController::class, 'speedTestUpload'])->name('api.speed.upload');
-    Route::get('/speed/ping', [FirewallController::class, 'speedTestPing'])->name('api.speed.ping');
+        // Client-reported network info
+        Route::post('/update-network-info', [FirewallController::class, 'updateNetworkInfo'])->name('api.update-network-info');
+
+        // Speed Test Tracker endpoints
+        Route::get('/speed/download', [FirewallController::class, 'speedTestDownload'])->name('api.speed.download');
+        Route::post('/speed/upload', [FirewallController::class, 'speedTestUpload'])->name('api.speed.upload');
+        Route::get('/speed/ping', [FirewallController::class, 'speedTestPing'])->name('api.speed.ping');
+    });
 });

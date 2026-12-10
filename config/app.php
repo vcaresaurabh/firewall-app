@@ -15,6 +15,16 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'mock_banner' => env('MOCK_BANNER', false),
+
+    'mock_gate' => [
+        'hash' => env('MOCK_GATE_HASH'),
+        // Seconds a "page closed" beacon waits for the next page before the vault locks again
+        'grace' => (int) env('MOCK_GATE_GRACE', 8),
+        // Seconds with no open page (no request or ping) before the vault locks again
+        'idle' => (int) env('MOCK_GATE_IDLE', 180),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

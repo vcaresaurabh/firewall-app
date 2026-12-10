@@ -1,0 +1,464 @@
+/* ==========================================================================
+   live · components
+   Loaded AFTER Tailwind utilities (see app.css), so these classes win over a
+   colour utility on the same element (e.g. .lv-btn keeps white text even if the
+   markup still says text-white). They never set width, height, padding, margin,
+   font-size, line-height or border-width: the markup's Tailwind classes keep the
+   frame. Border classes only set border-COLOR (the markup's `border` class keeps
+   the 1px width), except the legacy .glass-card / .btn-cyan which always had 1px.
+
+   Hover / press use the individual `translate` / `scale` properties so they still
+   work after an entrance animation (which owns `transform`).
+   ========================================================================== */
+
+/* ---------- Tones: one class sets the colour family for any lv-* part ----------
+   <div class="lv-tile lv-tone-green">…  <button class="lv-btn lv-tone-red">…
+   Tones inherit: a tone class on a card colours every part inside it that has no tone of its own.
+   No tone anywhere = accent (every use below falls back to the accent tokens). */
+.lv-tone-accent { --tone: var(--accent); --tone-rgb: var(--accent-rgb); --tone-text: var(--accent-text); --tone-fill: var(--accent-fill); --tone-fill-2: var(--accent-fill-2); --tone-fill-rgb: var(--accent-fill-rgb); }
+.lv-tone-cyan   { --tone: var(--cyan);   --tone-rgb: var(--cyan-rgb);   --tone-text: var(--cyan-text);   --tone-fill: var(--cyan-fill);   --tone-fill-2: var(--cyan-fill-2);   --tone-fill-rgb: var(--cyan-fill-rgb); }
+.lv-tone-teal   { --tone: var(--teal);   --tone-rgb: var(--teal-rgb);   --tone-text: var(--teal-text);   --tone-fill: var(--teal-fill);   --tone-fill-2: var(--teal-fill-2);   --tone-fill-rgb: var(--teal-fill-rgb); }
+.lv-tone-green  { --tone: var(--green);  --tone-rgb: var(--green-rgb);  --tone-text: var(--green-text);  --tone-fill: var(--green-fill);  --tone-fill-2: var(--green-fill-2);  --tone-fill-rgb: var(--green-fill-rgb); }
+.lv-tone-yellow { --tone: var(--yellow); --tone-rgb: var(--yellow-rgb); --tone-text: var(--yellow-text); --tone-fill: var(--yellow-fill); --tone-fill-2: var(--yellow-fill-2); --tone-fill-rgb: var(--yellow-fill-rgb); }
+.lv-tone-orange { --tone: var(--orange); --tone-rgb: var(--orange-rgb); --tone-text: var(--orange-text); --tone-fill: var(--orange-fill); --tone-fill-2: var(--orange-fill-2); --tone-fill-rgb: var(--orange-fill-rgb); }
+.lv-tone-red    { --tone: var(--red);    --tone-rgb: var(--red-rgb);    --tone-text: var(--red-text);    --tone-fill: var(--red-fill);    --tone-fill-2: var(--red-fill-2);    --tone-fill-rgb: var(--red-fill-rgb); }
+.lv-tone-pink   { --tone: var(--pink);   --tone-rgb: var(--pink-rgb);   --tone-text: var(--pink-text);   --tone-fill: var(--pink-fill);   --tone-fill-2: var(--pink-fill-2);   --tone-fill-rgb: var(--pink-fill-rgb); }
+.lv-tone-indigo { --tone: var(--indigo); --tone-rgb: var(--indigo-rgb); --tone-text: var(--indigo-text); --tone-fill: var(--indigo-fill); --tone-fill-2: var(--indigo-fill-2); --tone-fill-rgb: var(--indigo-fill-rgb); }
+.lv-tone-purple { --tone: var(--purple); --tone-rgb: var(--purple-rgb); --tone-text: var(--purple-text); --tone-fill: var(--purple-fill); --tone-fill-2: var(--purple-fill-2); --tone-fill-rgb: var(--purple-fill-rgb); }
+.lv-tone-gray   { --tone: var(--gray);   --tone-rgb: var(--gray-rgb);   --tone-text: var(--ink2);        --tone-fill: #636366;            --tone-fill-2: #48484A;              --tone-fill-rgb: 99 99 102; }
+
+
+/* ==========================================================================
+   Legacy global classes (markup already uses them) — restyled
+   ========================================================================== */
+
+/* Card (user, 2026-11-03: "floating look" + "premium gradient inside like Apple cards"):
+   inside, a soft top-to-bottom surface gradient (light #FFF → #F9F9FB, dark #1C1C1E → #161618) with an inner top
+   highlight; outside, a hairline edge (the 1px border, so boxes keep their size) and a layered floating shadow.
+   Hover: lifts 3px with a deeper shadow (Apple easing). Entrance: staggered rise (--d is set per card by the layout). */
+.glass-card,
+.lv-card {
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    transition: border-color .35s var(--ease-out), box-shadow .35s var(--ease-out), translate .35s var(--ease-out);
+    animation: lvrise .8s var(--ease-out) var(--d) both;
+}
+.glass-card:hover,
+.lv-card:hover { border-color: var(--card-border-hover); box-shadow: var(--card-shadow-hover); translate: 0 -3px; }
+:is(.glass-card, .lv-card):is([onclick], .cursor-pointer):active { translate: 0 -1px; transition-duration: .12s; }
+
+.border-cyan-glow { border-color: rgb(var(--accent-rgb) / 0.3); }
+
+/* Ambient blobs behind the page content (the views' fixed "Background Effects" layer): neutral only. In light a grey
+   blob reads as a smudge on the grey gradient, so it becomes a soft white lift; in dark it stays a faint grey lift. */
+:root[data-theme="light"] .pointer-events-none > .blur-3xl { background-color: rgb(255 255 255 / 0.55); }
+:root[data-theme="dark"] .pointer-events-none > .blur-3xl { background-color: rgb(var(--gray-rgb) / 0.06); }
+
+/* Page backdrop (user, 2026-11-03), over the body's neutral grey --page-bg:
+   ::before  a fine neutral grey 40px grid, strongest behind the top / hero area, fading out toward the content and edges;
+   ::after   two faint network constellations (nodes, links, 2 pulsing hubs, one travelling packet) in the top corners.
+             Sized to the outer margin (0 below a 1200px viewport, up to 280px), so they sit in the empty margins.
+   Fixed to the viewport, behind the z-10 content, no pointer events. Grey only: black art at 12% (light) or inverted to
+   white at 10% (dark). Static art under reduced motion. Standalone pages put .lv-backdrop on <body>. */
+.bg-grid { background-image: none; }
+:is(.bg-grid, .lv-backdrop)::before {
+    content: "";
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: center top;
+    -webkit-mask-image: radial-gradient(90% 64% at 50% 0%, #000 0%, rgba(0,0,0,0.5) 50%, transparent 100%);
+    mask-image: radial-gradient(90% 64% at 50% 0%, #000 0%, rgba(0,0,0,0.5) 50%, transparent 100%);
+}
+:is(.bg-grid, .lv-backdrop)::after {
+    --net: clamp(0px, calc(50vw - 600px), 280px);
+    content: "";
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+        url('./art/net-left.svg') left 10px top 10px / var(--net) auto no-repeat,
+        url('./art/net-right.svg') right 10px top 10px / var(--net) auto no-repeat;
+    opacity: 0.12;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 24%, transparent 52%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 24%, transparent 52%);
+}
+:root[data-theme="dark"] :is(.bg-grid, .lv-backdrop)::after { filter: invert(1); opacity: 0.10; }
+@media (prefers-reduced-motion: reduce) {
+    :is(.bg-grid, .lv-backdrop)::after { background-image: url('./art/net-left-static.svg'), url('./art/net-right-static.svg'); }
+}
+
+/* Secondary button (tinted accent) and primary button (filled accent) */
+.btn-cyan {
+    background: rgb(var(--accent-rgb) / 0.14);
+    border: 1px solid rgb(var(--accent-rgb) / 0.24);
+    color: var(--accent-text);
+    border-radius: 980px;
+    transition: background-color .3s var(--ease-out), box-shadow .35s var(--ease-out), translate .35s var(--ease-out), scale .2s var(--ease-out);
+}
+.btn-cyan:hover { background: rgb(var(--accent-rgb) / 0.2); box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 14px rgb(0 0 0 / 0.08); translate: 0 -1px; }
+:root[data-theme="light"] .btn-cyan { color: var(--accent-fill-2); background: rgb(var(--accent-rgb) / 0.11); }
+.btn-solid-cyan {
+    background: linear-gradient(180deg, var(--accent-fill) 0%, var(--accent-fill-2) 100%);
+    color: #FFFFFF;
+    font-weight: 600;
+    border-radius: 980px;
+    --btn-shadow: 0 1px 2px rgba(0,0,0,0.5), 0 6px 16px rgba(0,0,0,0.42);
+    --btn-shadow-hover: 0 2px 4px rgba(0,0,0,0.5), 0 10px 24px rgba(0,0,0,0.5);
+    box-shadow: var(--btn-depth), var(--btn-shadow);
+    transition: box-shadow .35s var(--ease-out), translate .35s var(--ease-out), scale .2s var(--ease-out);
+}
+.btn-solid-cyan:hover { box-shadow: var(--btn-depth), var(--btn-shadow-hover); translate: 0 -1px; }
+:is(.btn-cyan, .btn-solid-cyan):active { translate: 0 0; scale: 0.98; transition-duration: .1s; }
+
+/* Progress fill: a light sweep, no glow (no neon) */
+.progress-glow { position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28); }
+.progress-glow::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.38) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: lvshimmer 1.9s var(--ease-inout) infinite;
+}
+
+/* Signal bars */
+.cisco-bars { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+.cisco-bars .bar { width: 3px; background: var(--accent); border-radius: 2px; }
+
+/* Geolocation modal (layout) */
+.geo-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--overlay);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    display: flex; align-items: center; justify-content: center;
+}
+.geo-modal {
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    box-shadow: var(--card-shadow), 0 40px 90px rgba(0,0,0,0.30);
+    padding: 2rem; max-width: 380px; width: 90%; text-align: center;
+}
+
+
+/* ==========================================================================
+   New parts (lv-*) for the page re-skin
+   ========================================================================== */
+
+/* ---------- Recessed panel inside a card (stat boxes, speed figures, map) ----------
+   .lv-inset            neutral
+   .lv-inset--tone      tinted with the tone (add lv-tone-*)
+   Keep the markup's `border` class if the element had a 1px border: these set its colour. */
+.lv-inset { background: var(--inset); box-shadow: var(--inset-shadow); border-color: var(--line); }
+.lv-inset--tone { background: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.09); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04); border-color: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.16); }
+
+/* Console panel (scan.log): always dark, both themes, like the kit's scan console.
+   Text tokens inside are the dark-theme ones, so text-cyan-400 / text-emerald-400 / text-slate-400 stay readable. */
+.lv-console {
+    background: var(--console); color: var(--console-ink); border-color: rgba(255,255,255,0.06);
+    --ink: #FFFFFF; --ink-rgb: 255 255 255; --ink2: #AEAEB2; --ink2-rgb: 174 174 178; --ink3-text: #98989D; --ink3-text-rgb: 152 152 157;
+    --accent-text: #3D9DFF; --accent-text-rgb: 61 157 255; --cyan-text-rgb: 60 211 254; --teal-text-rgb: 0 210 224;
+    --green-text: #30D158; --green-text-rgb: 48 209 88; --yellow-text-rgb: 255 214 10; --orange-text: #FF9F0A; --orange-text-rgb: 255 159 10;
+    --red-text: #FF6961; --red-text-rgb: 255 105 97; --pink-text-rgb: 255 100 130; --indigo-text: #8E96FF; --indigo-text-rgb: 142 150 255; --purple-text-rgb: 218 143 255;
+}
+.lv-console :where(.lv-dim) { color: var(--console-dim); }
+/* A console that is also a .glass-card keeps the floating shadow but not the light theme's white inner highlight */
+:root[data-theme="light"] .glass-card.lv-console {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.06), 0 8px 20px rgba(0,30,90,0.08), 0 24px 48px rgba(0,30,90,0.10);
+}
+
+/* Map panel: inset + kit dot-matrix */
+.lv-map {
+    background:
+        radial-gradient(var(--map-dot) 1px, transparent 1.4px) 0 0 / 10px 10px,
+        var(--inset);
+    box-shadow: var(--inset-shadow);
+    border-color: var(--line);
+}
+
+/* ---------- Icon depth tile ----------
+   On the existing icon box (w-12 h-12 rounded-lg …): add `lv-tile lv-tone-<x>`, remove the inline
+   background, the svg's stroke becomes white automatically (CSS beats the stroke="" attribute).
+   Shape comes from the markup (rounded-lg / rounded-xl / rounded-full). */
+.lv-tile {
+    position: relative;
+    isolation: isolate;
+    color: #FFFFFF;
+    background:
+        radial-gradient(120% 85% at 28% 0%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0) 58%),
+        linear-gradient(155deg, var(--tone, var(--accent)) 0%, var(--tone-fill, var(--accent-fill)) 100%);
+    box-shadow: var(--tile-depth);
+    transition: translate .45s var(--ease-out), scale .45s var(--ease-pop), box-shadow .45s var(--ease-out);
+}
+.lv-tile > svg,
+.lv-orb > svg { stroke: currentColor; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.28)); }
+/* Soft variant: tinted glass with a coloured glyph (small inline icons, secondary tiles) */
+.lv-tile--soft {
+    color: var(--tone-text, var(--accent-text));
+    background:
+        radial-gradient(120% 85% at 28% 0%, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 58%),
+        rgb(var(--tone-rgb, var(--accent-rgb)) / 0.16);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), inset 0 0 0 1px rgb(var(--tone-rgb, var(--accent-rgb)) / 0.20), 0 4px 12px rgb(0 0 0 / 0.12);
+}
+.lv-tile--soft > svg { filter: none; }
+/* Hover lift when the tile sits in a hovered card/button group */
+:is(.group, [onclick], a, button):hover > .lv-tile,
+:is(.group, [onclick]):hover .lv-tile { translate: 0 -2px; scale: 1.04; }
+
+/* ---------- Hero orb (big round icon: index shield, result check, offline) ----------
+   3D glossy sphere: specular highlight, inner shade, coloured bloom, soft ground shadow.
+   .lv-orb--glass = translucent tinted glass sphere with a coloured glyph (subtler). */
+.lv-orb {
+    position: relative;
+    isolation: isolate;
+    border-radius: 9999px;
+    color: #FFFFFF;
+    background:
+        radial-gradient(55% 45% at 34% 24%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 70%),
+        radial-gradient(100% 100% at 50% 100%, var(--tone-fill-2, var(--accent-fill-2)) 0%, rgba(0,0,0,0) 70%),
+        linear-gradient(160deg, var(--tone, var(--accent)) 0%, var(--tone-fill, var(--accent-fill)) 100%);
+    box-shadow:
+        inset 0 2px 1px rgba(255,255,255,0.35),
+        inset 0 -10px 24px rgba(0,0,0,0.25),
+        0 16px 34px rgba(0,0,0,0.5),
+        0 0 0 1px rgb(var(--tone-rgb, var(--accent-rgb)) / 0.18);
+}
+/* Light: a soft tone-tinted drop under the sphere (a shadow, not a halo) */
+:root[data-theme="light"] .lv-orb:not(.lv-orb--glass) {
+    box-shadow:
+        inset 0 2px 1px rgba(255,255,255,0.35),
+        inset 0 -10px 24px rgba(0,0,0,0.22),
+        0 14px 28px rgb(var(--tone-fill-rgb, var(--accent-fill-rgb)) / 0.22),
+        0 0 0 1px rgb(var(--tone-rgb, var(--accent-rgb)) / 0.16);
+}
+.lv-orb::after {
+    content: ""; position: absolute; z-index: -1; left: 20%; right: 20%; bottom: -16%; height: 12%;
+    border-radius: 50%; background: rgb(0 0 0 / 0.35); filter: blur(7px);
+}
+:root[data-theme="light"] .lv-orb::after { background: rgb(0 30 90 / 0.18); }
+.lv-orb--glass {
+    color: var(--tone-text, var(--accent-text));
+    background:
+        radial-gradient(55% 45% at 34% 22%, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0) 70%),
+        radial-gradient(80% 80% at 50% 60%, rgb(var(--tone-rgb, var(--accent-rgb)) / 0.22) 0%, rgb(var(--tone-rgb, var(--accent-rgb)) / 0.08) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        inset 0 0 0 1px rgb(var(--tone-rgb, var(--accent-rgb)) / 0.28),
+        inset 0 -12px 24px rgb(var(--tone-rgb, var(--accent-rgb)) / 0.14),
+        0 14px 30px rgb(0 0 0 / 0.18);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+.lv-orb--glass > svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18)); }
+
+/* Expanding ring around an orb (the existing `absolute inset-0 rounded-full border …` element):
+   add lv-halo lv-tone-<x>; it replaces pulse-ring with a softer, slower wave. */
+.lv-halo { border-color: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.45) !important; animation: lvhalo 2.8s var(--ease-out) infinite !important; }
+
+/* Coloured glyph helper for bare inline svgs (card titles): stroke follows the tone */
+.lv-glyph { color: var(--tone, var(--accent)); stroke: currentColor; }
+
+/* ---------- Buttons ----------
+   .lv-btn + lv-tone-<x>   filled (AA-safe fill, white label, depth + coloured soft shadow, sheen on hover)
+   .lv-btn--tinted         tone tint, tone label
+   .lv-btn--glass          neutral card material, ink label (secondary actions: Home, Refresh, New Scan)
+   Keep the markup's size classes (w-full py-4 px-5 rounded-xl text-base …). */
+.lv-btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #FFFFFF;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    background: linear-gradient(180deg, var(--tone-fill, var(--accent-fill)) 0%, var(--tone-fill-2, var(--accent-fill-2)) 100%);
+    border-color: rgb(255 255 255 / 0.08);
+    /* Drop shadow: neutral in dark (a coloured shadow reads as a glow on black), softly tone-tinted in light */
+    --btn-shadow: 0 1px 2px rgba(0,0,0,0.5), 0 6px 16px rgba(0,0,0,0.42);
+    --btn-shadow-hover: 0 2px 4px rgba(0,0,0,0.5), 0 10px 24px rgba(0,0,0,0.5);
+    box-shadow: var(--btn-depth), var(--btn-shadow);
+    transition: translate .35s var(--ease-out), scale .2s var(--ease-out), box-shadow .35s var(--ease-out), background-color .3s var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+}
+.lv-btn::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.18) 50%, transparent 65%);
+    translate: -120% 0;
+    transition: translate .9s var(--ease-out);
+}
+:root[data-theme="light"] :is(.lv-btn, .btn-solid-cyan) {
+    --btn-shadow: 0 1px 2px rgba(0,30,90,0.10), 0 5px 14px rgb(var(--tone-fill-rgb, var(--accent-fill-rgb)) / 0.20);
+    --btn-shadow-hover: 0 2px 4px rgba(0,30,90,0.10), 0 9px 22px rgb(var(--tone-fill-rgb, var(--accent-fill-rgb)) / 0.26);
+}
+.lv-btn:hover { translate: 0 -1px; box-shadow: var(--btn-depth), var(--btn-shadow-hover); }
+.lv-btn:hover::after { translate: 120% 0; }
+.lv-btn:active { translate: 0 0; scale: 0.98; transition-duration: .1s; }
+.lv-btn:disabled, .lv-btn[disabled] { cursor: progress; opacity: 0.75; translate: 0 0; }
+.lv-btn > svg { stroke: currentColor; flex-shrink: 0; }
+
+.lv-btn--tinted {
+    color: var(--tone-text, var(--accent-text));
+    background: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.14);
+    border-color: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.24);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.lv-btn--tinted:hover { background: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.2); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 14px rgb(0 0 0 / 0.08); }
+/* Light: the tone's -text shade measures 4.66:1 on the 14% tint (below 4.5 on hover); a slightly lighter tint and a
+   label 12% deeper keep every tone >= 5:1 at rest and on hover (AA) */
+:root[data-theme="light"] .lv-btn--tinted { color: color-mix(in srgb, var(--tone-text, var(--accent-text)) 88%, #000); background: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.11); }
+:root[data-theme="light"] .lv-btn--tinted:hover { background: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.16); }
+.lv-btn--glass {
+    color: var(--ink);
+    background: var(--card-surface);
+    border-color: var(--card-border);
+    box-shadow: var(--card-shadow);
+}
+.lv-btn--glass:hover { border-color: var(--card-border-hover); box-shadow: var(--card-shadow-hover); }
+:is(.lv-btn--tinted, .lv-btn--glass)::after { background: linear-gradient(105deg, transparent 35%, rgb(var(--ink-rgb) / 0.06) 50%, transparent 65%); }
+.lv-btn--glass > svg { color: var(--accent); }
+
+/* ---------- Badge / status pill ("BLOCKED", "Ready", "In Progress") ---------- */
+.lv-badge {
+    color: var(--tone-text, var(--accent-text));
+    background: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.15);
+    border-color: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.22);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] .lv-badge { background: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.12); }   /* AA (≥ 4.6:1) on dark insets too */
+:root[data-theme="light"] .lv-badge { background: rgb(var(--tone-rgb, var(--accent-rgb)) / 0.11); }  /* AA (≥ 4.7:1) on light insets */
+.lv-badge--solid { color: #FFFFFF; background: linear-gradient(180deg, var(--tone-fill, var(--accent-fill)), var(--tone-fill-2, var(--accent-fill-2))); box-shadow: var(--btn-depth); }
+
+/* ---------- Status dot ----------
+   .lv-dot            solid dot + soft halo (no neon)
+   .lv-dot--live      adds an expanding pulse ring */
+.lv-dot { background: var(--tone, var(--accent)); box-shadow: 0 0 0 3px rgb(var(--tone-rgb, var(--accent-rgb)) / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+.lv-dot--live { position: relative; }
+.lv-dot--live::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--tone, var(--accent));
+    animation: lvping 2.4s var(--ease-out) infinite;
+}
+
+/* ---------- Meter / progress fill (on the inner bar; the track stays bg-slate-800 = --track) ---------- */
+.lv-meter {
+    background: linear-gradient(90deg, rgb(var(--tone-rgb, var(--accent-rgb)) / 0.72) 0%, var(--tone, var(--accent)) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);         /* no glow (no neon) */
+    transition: width .9s var(--ease-out);
+}
+.lv-meter--sheen { position: relative; overflow: hidden; }
+.lv-meter--sheen::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.38) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: lvshimmer 1.9s var(--ease-inout) infinite;
+}
+.lv-track { background: var(--track); }
+
+/* ---------- Chart bars (Network Traffic) ---------- */
+.lv-bar {
+    background: linear-gradient(to top, rgb(var(--tone-rgb, var(--accent-rgb)) / 0.30) 0%, rgb(var(--tone-rgb, var(--accent-rgb)) / 0.85) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+    transition: height .9s var(--ease-out), background .4s var(--ease-out);
+    transform-origin: 50% 100%;
+}
+.lv-bar.is-peak { background: linear-gradient(to top, rgb(var(--tone-rgb, var(--accent-rgb)) / 0.45) 0%, var(--tone, var(--accent)) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35); }
+
+/* ---------- Typography helpers (frame-neutral: weight / tracking / colour only) ---------- */
+/* Display headings (user, 2026-11-03: professional, not heavy): Apple semibold, SF Pro Display / Inter display cut.
+   Tracking -0.018em suits 28–56px; smaller display text sets its own tracking. */
+.lv-display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 650; letter-spacing: -0.018em; -webkit-font-smoothing: antialiased; }
+.lv-title   { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 600; letter-spacing: -0.012em; }
+.lv-eyebrow { font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink2); }
+.lv-label   { color: var(--ink2); font-weight: 500; }
+.lv-num     { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.lv-mono    { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.lv-ink     { color: var(--ink); }
+.lv-ink2    { color: var(--ink2); }
+.lv-ink3    { color: var(--ink3-text); }
+.lv-text-tone { color: var(--tone-text, var(--accent-text)); }
+.lv-on-color  { color: #FFFFFF; }
+/* Brand gradient text (replaces the neon cyan + text-shadow headings) */
+.lv-brand-text {
+    background: var(--brand-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+}
+.lv-hairline { border-color: var(--line); }
+
+/* ---------- Icons (<x-live-icon>, liveIcon()) ----------
+   Inline next to text (non-flex buttons): sits on the text without growing the line box. */
+.lv-icon { display: inline-block; vertical-align: -0.2em; flex-shrink: 0; }
+
+/* ---------- Brand emblem (<x-live-emblem>: Dashboard header, Overview top bar) ----------
+   Glossy blue plate + white shield badge (the new design's art), dashed orbit with two moons, pulse ring, light
+   sweep, a gentle bob. Everything scales with --em (the tile size; the page sets it and the tile's placement). */
+.lv-emblem { --em: 64px; position: relative; flex: none; width: var(--em); height: var(--em); }
+.lv-emblem__plate {
+    position: absolute; inset: 0; z-index: 1; overflow: hidden; isolation: isolate;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: calc(var(--em) * 0.297);
+    background:
+        radial-gradient(120% 90% at 28% 0%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 55%),
+        linear-gradient(155deg, #4FB3FF 0%, #0A7CFF 40%, #0058C2 78%, #0B3A9E 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 calc(var(--em) * -0.047) 0 rgba(0,0,0,0.18), inset 0 0 0 1px rgba(255,255,255,0.10),
+                0 calc(var(--em) * 0.03) calc(var(--em) * 0.06) rgba(0,30,90,0.18), 0 calc(var(--em) * 0.18) calc(var(--em) * 0.4) rgba(0,88,194,0.28);
+}
+:root[data-theme="dark"] .lv-emblem__plate {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 calc(var(--em) * -0.047) 0 rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.10),
+                0 calc(var(--em) * 0.03) calc(var(--em) * 0.06) rgba(0,0,0,0.4), 0 calc(var(--em) * 0.21) calc(var(--em) * 0.46) rgba(0,0,0,0.55);
+}
+/* fine dot texture (as the new design's hexagon plate) */
+.lv-emblem__plate::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,255,255,0.22) 0.8px, transparent 1.2px) 0 0 / calc(var(--em) * 0.11) calc(var(--em) * 0.11);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 60%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 60%);
+}
+/* light sweep across the plate every 6 s */
+.lv-emblem__plate::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.32) 50%, transparent 70%);
+    transform: translateX(-160%);
+    animation: lvsheen 6s var(--ease-inout) 2.2s infinite backwards;
+}
+.lv-emblem__shield {
+    position: relative; display: block; overflow: visible; width: calc(var(--em) * 0.578); height: calc(var(--em) * 0.672);
+    filter: drop-shadow(0 calc(var(--em) * 0.045) calc(var(--em) * 0.07) rgba(0,30,90,0.35));
+    animation: lvembob 5s ease-in-out 1s infinite;
+}
+.lv-emblem__check { stroke-width: 2.2; }
+.lv-emblem__glint { transform: skewX(-18deg) translateX(-10px); animation: lvemglint 6s var(--ease-inout) 2.4s infinite backwards; }
+/* pulse: a rounded ring leaves the plate every 3.2 s */
+.lv-emblem__halo {
+    position: absolute; inset: 0; border-radius: calc(var(--em) * 0.33); pointer-events: none;
+    border: 1.5px solid rgb(var(--accent-rgb) / 0.5);
+    opacity: 0; animation: lvemhalo 3.2s var(--ease-out) 1s infinite;
+}
+/* orbit: a dashed ring turning slowly with two moons */
+.lv-emblem__orbit {
+    position: absolute; left: calc(var(--em) * -0.14); top: calc(var(--em) * -0.14); width: calc(var(--em) * 1.28); height: calc(var(--em) * 1.28);
+    border-radius: 50%; border: 1px dashed rgb(var(--accent-rgb) / 0.38);
+    animation: lvspin 22s linear infinite;
+}
+.lv-emblem__moon {
+    position: absolute; left: 50%; top: calc(var(--em) * -0.0625); width: calc(var(--em) * 0.125); height: calc(var(--em) * 0.125);
+    margin-left: calc(var(--em) * -0.0625); border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #B8F5C8 0%, var(--green) 55%, #1E8238 100%);
+    box-shadow: 0 0 0 calc(var(--em) * 0.032) var(--card-solid), 0 1px 3px rgba(0,0,0,0.25);
+}
+.lv-emblem__moon--b {
+    left: auto; top: auto; right: calc(var(--em) * 0.094); bottom: calc(var(--em) * 0.094); width: calc(var(--em) * 0.094); height: calc(var(--em) * 0.094); margin: 0;
+    background: radial-gradient(circle at 35% 30%, #BFE3FF 0%, var(--accent) 55%, #0058C2 100%);
+}
+@keyframes lvemhalo  { 0% { transform: scale(0.98); opacity: 0.7; } 100% { transform: scale(1.42); opacity: 0; } }
+@keyframes lvembob   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--em) * -0.03)); } }
+@keyframes lvemglint { 0% { transform: skewX(-18deg) translateX(-10px); } 40%, 100% { transform: skewX(-18deg) translateX(30px); } }
+@media (prefers-reduced-motion: reduce) {
+    .lv-emblem__halo { opacity: 0; }
+    .lv-emblem__plate::after { display: none; }
+}
