@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FirewallController;
 use App\Http\Controllers\GateController;
 use App\Http\Middleware\MockGate;
+use App\Http\Controllers\PushController;
 
 Route::get('/gate', [GateController::class, 'show'])->name('gate.show');
 Route::post('/gate', [GateController::class, 'attempt'])->middleware('throttle:30,1')->name('gate.attempt');
@@ -12,7 +13,14 @@ Route::post('/gate/logout', [GateController::class, 'logout'])->name('gate.logou
 Route::post('/gate/ping', [GateController::class, 'ping'])->middleware('throttle:240,1,presence')->name('gate.ping');
 Route::post('/gate/leave', [GateController::class, 'leave'])->middleware('throttle:240,1,presence')->name('gate.leave');
 
+// Chrome push: the service worker reports rotated subscriptions here (no CSRF token or gate there; see bootstrap/app.php)
+Route::post('/push/resubscribe', [PushController::class, 'resubscribe'])->middleware('throttle:20,1')->name('push.resubscribe');
+
 Route::middleware([MockGate::class, 'throttle:300,1'])->group(function () {
+    // Chrome push subscriptions from the opt-in card (partials/push)
+    Route::post('/push/subscribe', [PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
+    Route::post('/push/unsubscribe', [PushController::class, 'unsubscribe'])->middleware('throttle:20,1')->name('push.unsubscribe');
+
     Route::get('/', [FirewallController::class, 'index'])->name('firewall.index');
     Route::post('/quick-scan', [FirewallController::class, 'quickScan'])->middleware('throttle:30,1')->name('firewall.quick-scan');
     Route::get('/quick-scan-progress', [FirewallController::class, 'quickScanProgress'])->name('firewall.quick-scan-progress');

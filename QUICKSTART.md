@@ -51,7 +51,7 @@ The application will be available at **`http://localhost:8000`**
    - Auto-redirect to dashboard
 
 6. **Network Dashboard** (`/dashboard`)
-   - Header with CISCO SECURE NETWORK branding
+   - Header with WWWEBTECH FIREWALL branding
    - Network Activity logs (left panel)
    - Security Features (Firewall, Encryption, VPN)
    - Network Traffic visualization

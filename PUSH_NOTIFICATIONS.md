@@ -1,0 +1,46 @@
+# Chrome push notifications
+
+Notifications reach Chrome on Android phones and on desktops (Windows, macOS, Linux), even when the site is closed.
+Chrome delivers them through Google's push service (Firebase Cloud Messaging). The browser chooses the endpoint itself,
+so no Firebase project is needed, only a VAPID key pair.
+
+## Setup (once per server)
+
+1. `composer require minishlink/web-push` (the sending library)
+2. `php artisan push:vapid`, then paste the three `VAPID_*` lines it prints into `.env`
+3. `php artisan migrate` (creates `push_subscriptions`)
+4. `php artisan config:clear`
+
+The site must be served over HTTPS (localhost also works for testing).
+Do not change the VAPID keys later: every existing subscription stops working.
+
+## How it works
+
+| Piece | File |
+|---|---|
+| Opt-in card + subscribe logic | `resources/views/partials/push.blade.php` (included in `layout.blade.php`) |
+| Service worker (shows the notification, handles clicks) | `public/sw.js` |
+| Save / remove / rotate subscriptions | `app/Http/Controllers/PushController.php`, routes `push.*` in `routes/web.php` |
+| Storage | `push_subscriptions` table, `App\Models\PushSubscription` |
+| Sending | `php artisan push:send` (`app/Console/Commands/PushSend.php`) |
+| Icons and manifest | `public/images/push/`, `public/manifest.webmanifest` |
+
+The card appears 4 seconds after a page loads (never over the location prompt). Chrome's own permission prompt only
+opens when the visitor clicks **Allow**. "Not now" hides it for 7 days. Page scripts can also call
+`WwwPush.enable()` or `WwwPush.disable()` from their own buttons.
+
+## Sending
+
+```bash
+php artisan push:send "Speed test finished" "Download 182 Mbps, upload 64 Mbps" --url=/dashboard
+php artisan push:send "Maintenance tonight" "The dashboard is offline 02:00–02:30 IST" --tag=maintenance
+php artisan push:send "Test" "Only to one device" --id=12
+```
+
+Subscriptions that Chrome reports as gone (404/410) are deleted automatically.
+To send from application code, call the command (`Artisan::call('push:send', [...])`) or reuse its body in a queued job.
+
+## Testing in Chrome
+
+DevTools → Application → Service workers shows `/sw.js`; the **Push** button there fires a test notification.
+On Android, the site must be opened over HTTPS in Chrome. Notifications use the system's notification settings.

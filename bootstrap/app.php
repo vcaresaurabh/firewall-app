@@ -11,7 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        // The push service worker cannot send a CSRF token
+        $middleware->validateCsrfTokens(except: ['push/resubscribe']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

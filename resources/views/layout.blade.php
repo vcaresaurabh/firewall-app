@@ -7,7 +7,9 @@
     @if(config('app.mock_gate.hash'))
     <meta name="robots" content="noindex, nofollow, noarchive">
     @endif
-    <title>Cisco Network Security Protection</title>
+    <title>Wwwebtech Network Firewall</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/push/icon-192.png">
     @include('partials.live-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- Frame rules of this layout (unchanged from the original): the page scrolls inside #app's child --}}
@@ -278,5 +280,6 @@
         };
     </script>
     @include('partials.gate-presence')
+    @include('partials.push')
 </body>
 </html>

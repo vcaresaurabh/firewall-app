@@ -131,7 +131,7 @@ Auto-redirect to dashboard
 ### Screen 6: Dashboard (/)
 ```
 ┌────────────────────────────────────────────────┐
-│ CISCO SECURE NETWORK    ACTIVE ✓ │ Close ✕   │
+│ WWWEBTECH FIREWALL    ACTIVE ✓ │ Close ✕   │
 ├────────────────────────────────────────────────┤
 │         │                                       │
 │ Network │  Firewall │ Encryption │ VPN        │

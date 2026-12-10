@@ -30,7 +30,7 @@
                  dashboard title's type. Negative block margins keep the top bar at its 16 px row height. --}}
             <div class="ix-brand">
                 <x-live-emblem class="ix-mark" />
-                <p class="ix-brand__label">Home Network Firewall</p>
+                <p class="ix-brand__label">Wwwebtech Firewall</p>
             </div>
             {{-- Live status pill: green tint capsule, pinging dot, light sweep (bold but calm; same spot, row height kept) --}}
             <div class="flex items-center gap-2 text-xs font-semibold ix-status">
@@ -157,7 +157,7 @@
                 <span class="ix-title__accent">Firewall</span>
             </h1>
             <p class="text-slate-400 text-base ix-sub lv-rise" style="--d: 220ms">
-                Advanced threat detection and network scanning powered by Cisco security intelligence
+                Network monitoring, speed testing and security checks by Wwwebtech
             </p>
         </div>
 

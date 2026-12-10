@@ -207,7 +207,7 @@ Stage 5: 100% complete | 24,532 files scanned
 **Total Duration**: 45 seconds
 
 ### 🏢 Dashboard Features
-- **Header**: CISCO SECURE NETWORK branding + ACTIVE status + Close button
+- **Header**: WWWEBTECH FIREWALL branding + ACTIVE status + Close button
 - **Left Panel**: Network Activity logs showing IPs, ports, security status
 - **Right Panel**: 
   - Firewall: 2,847 rules, 0 blocked

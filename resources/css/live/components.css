@@ -123,8 +123,8 @@
 }
 
 /* Signal bars */
-.cisco-bars { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
-.cisco-bars .bar { width: 3px; background: var(--accent); border-radius: 2px; }
+.signal-bars { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+.signal-bars .bar { width: 3px; background: var(--accent); border-radius: 2px; }
 
 /* Geolocation modal (layout) */
 .geo-overlay {

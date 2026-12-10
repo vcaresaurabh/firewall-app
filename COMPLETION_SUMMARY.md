@@ -104,7 +104,7 @@
 
 ### Professional Dashboard
 ✅ **Header**
-- Logo: "CISCO SECURE NETWORK"
+- Logo: "WWWEBTECH FIREWALL"
 - Status: Active (green indicator with pulse)
 - Close button with hover effects
 

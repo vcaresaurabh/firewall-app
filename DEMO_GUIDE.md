@@ -160,7 +160,7 @@ The application will be available at `http://localhost:8000`
 **Main monitoring interface**
 
 **Header Bar:**
-- Logo: "CISCO SECURE NETWORK"
+- Logo: "WWWEBTECH FIREWALL"
 - Status badge: ACTIVE (green indicator)
 - Close button with hover effects
 
