@@ -37,6 +37,11 @@ return [
     'extension' => [
         'id' => env('WEBPUSH_EXTENSION_ID', 'jfacgckapjcfagoecepbpkcmeknphpdh'),
         'url' => env('WEBPUSH_EXTENSION_URL'),
+        // How the dashboard's "Set up alerts" card offers it on desktop Chrome:
+        //   store  = "Add to Chrome" button to the Chrome Web Store page above (only once url is set)
+        //   manual = download the zip + Load unpacked steps (your own / staff computers, before it is on the store)
+        //   off    = never offer it
+        'offer' => env('WEBPUSH_EXTENSION_OFFER', 'store'),
     ],
 
     // Admin panel at /admin/push (hidden with a 404 until ADMIN_PASSWORD_HASH is set; php artisan push:admin-password)

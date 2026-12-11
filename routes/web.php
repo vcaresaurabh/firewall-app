@@ -41,6 +41,8 @@ Route::middleware([MockGate::class, 'throttle:300,1'])->group(function () {
     // Chrome push subscriptions from the opt-in card (partials/push)
     Route::post('/push/subscribe', [PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
     Route::post('/push/unsubscribe', [PushController::class, 'unsubscribe'])->middleware('throttle:20,1')->name('push.unsubscribe');
+    // Wwwebtech Notifier extension as a zip (manual install; see config/webpush.php extension.offer)
+    Route::get('/notifier/download', [\App\Http\Controllers\NotifierController::class, 'download'])->middleware('throttle:20,1')->name('notifier.download');
     // Formatted message a notification opens (when it has one)
     Route::get('/m/{message}', [\App\Http\Controllers\PushMessageController::class, 'show'])->whereNumber('message')->name('push.message');
 

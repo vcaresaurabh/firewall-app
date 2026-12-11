@@ -574,12 +574,16 @@
         <h2 style="margin-top:18px">Notifications with Chrome closed (computers)</h2>
         <p class="hint">Chrome on a computer exits when its last window closes, and then no website can receive notifications. The <b>Wwwebtech Notifier</b> extension keeps Chrome running quietly in the background and starts it with the computer. Devices that have it show <span class="badge badge--ok">Works with Chrome closed</span>.</p>
         <ol class="steps">
-            @if(config('webpush.extension.url'))
-                <li>Visitors on desktop Chrome are offered it automatically after they allow notifications (“Add to Chrome”). Store page: <a href="{{ config('webpush.extension.url') }}" target="_blank" rel="noopener">{{ config('webpush.extension.url') }}</a></li>
+            @php($offer = config('webpush.extension.offer'))
+            @if($offer === 'store' && config('webpush.extension.url'))
+                <li>The dashboard's <b>Set up alerts</b> card offers it to desktop Chrome visitors: <b>Add to Chrome</b> → <b>Add extension</b>, detected automatically. Store page: <a href="{{ config('webpush.extension.url') }}" target="_blank" rel="noopener">{{ config('webpush.extension.url') }}</a></li>
+            @elseif($offer === 'manual')
+                <li>The dashboard's <b>Set up alerts</b> card offers it on desktop Chrome as a download with 3 steps, detected automatically (<code>WEBPUSH_EXTENSION_OFFER=manual</code>). For the public, publish it on the Chrome Web Store and switch to <code>store</code>: that is 2 clicks.</li>
             @else
-                <li>Not on the Chrome Web Store yet, so visitors are not offered it. Publish the <code>chrome-extension</code> folder there (see <code>chrome-extension/README.md</code>), then set <code>WEBPUSH_EXTENSION_URL</code> (and <code>WEBPUSH_EXTENSION_ID</code>) in <code>.env</code>.</li>
+                <li>Visitors are not offered it yet. Publish the <code>chrome-extension</code> folder on the Chrome Web Store (see <code>chrome-extension/README.md</code>) and set <code>WEBPUSH_EXTENSION_URL</code>, or set <code>WEBPUSH_EXTENSION_OFFER=manual</code> to offer the download.</li>
             @endif
-            <li>On your own computers: open <b>chrome://extensions</b>, turn on <b>Developer mode</b>, click <b>Load unpacked</b> and pick the project's <code>chrome-extension</code> folder.</li>
+            <li>Setting up a new computer? Open <a href="{{ url('/dashboard?setup=alerts') }}" target="_blank" rel="noopener"><code>{{ url('/dashboard?setup=alerts') }}</code></a> on it: the setup card opens right away.</li>
+            <li>On any computer by hand: <a class="btn btn--sm" href="{{ route('notifier.download') }}">Download extension (.zip)</a> → extract it → open <b>chrome://extensions</b>, turn on <b>Developer mode</b>, click <b>Load unpacked</b> and pick the extracted <b>wwwebtech-notifier</b> folder.</li>
             <li>In <b>chrome://settings/system</b>, keep <b>Continue running background apps when Google Chrome is closed</b> on.</li>
             <li>Open the site once in that Chrome, so the device shows the badge.</li>
         </ol>

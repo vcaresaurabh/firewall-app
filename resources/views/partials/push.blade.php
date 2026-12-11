@@ -1,62 +1,130 @@
 {{--
-    Chrome push notifications (desktop + Android): registers /sw.js, shows a soft opt-in card,
-    and only then asks Chrome for permission (Chrome blocks or quiets prompts that are not
-    started by a click). Included at the end of layout.blade.php.
+    Chrome push notifications (desktop + Android) and the "Set up alerts" card.
 
-    Hidden when: VAPID_PUBLIC_KEY is not set, the browser has no Push API, permission is
-    already granted/denied, or the visitor chose "Not now" in the last 7 days.
-    Page scripts can call window.WwwPush.enable() from their own button, or WwwPush.disable().
+    Steps the card walks through (only the ones still needed are shown):
+      1. Allow notifications (Chrome's permission prompt opens only on a click; Chrome quiets prompts that don't)
+      2. Desktop Chrome only: add the Wwwebtech Notifier extension, which keeps notifications coming after
+         Chrome is closed (config/webpush.php extension.offer: "store" = Add to Chrome, "manual" = download + steps)
+      3. "All set", detected automatically (the extension answers a ping from this page)
+
+    Hidden when: VAPID_PUBLIC_KEY is not set, the browser has no Push API, notifications are blocked,
+    nothing is left to do, or the visitor chose "Not now" in the last 7 days.
+    Page scripts can call window.WwwPush.enable() / disable() / openSetup(). Link /dashboard?setup=alerts opens it directly.
 --}}
-@php($vapid = config('webpush.public_key'))
+@php
+    $vapid = config('webpush.public_key');
+    $extOffer = config('webpush.extension.offer');
+    $extUrl = config('webpush.extension.url');
+    $extMode = $extOffer === 'manual' ? 'manual' : (($extOffer === 'store' && $extUrl) ? 'store' : 'off');
+@endphp
 @if($vapid)
-<div id="push-card" class="push-card glass-card" role="dialog" aria-live="polite" aria-labelledby="push-title" hidden>
-    <div class="push-card__icon lv-tile lv-tone-accent">
-        <x-live-icon name="bell" size="22" stroke="2" />
+<div id="push-setup" class="push-card glass-card" role="dialog" aria-live="polite" aria-labelledby="ps-title" hidden>
+    <div class="ps-head">
+        <div class="push-card__icon lv-tile lv-tone-accent">
+            <x-live-icon name="bell" size="22" stroke="2" />
+        </div>
+        <div class="push-card__text">
+            <p id="ps-title" class="push-card__title">Set up Wwwebtech alerts</p>
+            <p class="push-card__sub" id="ps-sub">Two quick steps on this computer.</p>
+        </div>
+        <button type="button" class="ps-x" id="ps-x" aria-label="Close">×</button>
     </div>
-    <div class="push-card__text">
-        <p id="push-title" class="push-card__title">Turn on notifications</p>
-        <p class="push-card__sub">Get Wwwebtech updates in Chrome on this device.</p>
-    </div>
-    <div class="push-card__actions">
-        <button type="button" class="btn-solid-cyan px-4 py-2 text-sm" id="push-allow">Allow</button>
-        <button type="button" class="btn-cyan px-4 py-2 text-sm" id="push-later">Not now</button>
-    </div>
-</div>
 
-{{-- Desktop Chrome only: the companion extension keeps notifications coming after Chrome is closed --}}
-@if(config('webpush.extension.url'))
-<div id="push-helper-card" class="push-card glass-card" role="dialog" aria-live="polite" aria-labelledby="push-helper-title" hidden>
-    <div class="push-card__icon lv-tile lv-tone-accent">
-        <x-live-icon name="bell" size="22" stroke="2" />
-    </div>
-    <div class="push-card__text">
-        <p id="push-helper-title" class="push-card__title">Get alerts even when Chrome is closed</p>
-        <p class="push-card__sub">Add the free Wwwebtech Notifier to Chrome. It keeps Chrome ready in the background, like a messaging app.</p>
-    </div>
-    <div class="push-card__actions">
-        <a class="btn-solid-cyan px-4 py-2 text-sm" id="push-helper-add" href="{{ config('webpush.extension.url') }}" target="_blank" rel="noopener">Add to Chrome</a>
-        <button type="button" class="btn-cyan px-4 py-2 text-sm" id="push-helper-later">Not now</button>
+    <ol class="ps-steps">
+        <li class="ps-step" data-step="notify">
+            <span class="ps-dot" aria-hidden="true"></span>
+            <div class="ps-body">
+                <p class="ps-name">Allow notifications</p>
+                <p class="ps-hint">Click Allow here, then Allow in Chrome's prompt.</p>
+                <div class="ps-row"><button type="button" class="btn-solid-cyan px-4 py-2 text-sm" id="ps-allow">Allow</button></div>
+            </div>
+        </li>
+
+        <li class="ps-step" data-step="helper" hidden>
+            <span class="ps-dot" aria-hidden="true"></span>
+            <div class="ps-body">
+                <p class="ps-name">Keep alerts on when Chrome is closed</p>
+                <p class="ps-hint">Add the free <b>Wwwebtech Notifier</b> to Chrome. It keeps Chrome ready in the background, like a messaging app.</p>
+
+                @if($extMode === 'store')
+                    <div class="ps-row">
+                        <a class="btn-solid-cyan px-4 py-2 text-sm" id="ps-add" href="{{ $extUrl }}" target="_blank" rel="noopener">Add to Chrome</a>
+                    </div>
+                    <p class="ps-small">On the page that opens, click <b>Add to Chrome</b>, then <b>Add extension</b>. Then come back here.</p>
+                @elseif($extMode === 'manual')
+                    <div class="ps-row">
+                        <a class="btn-solid-cyan px-4 py-2 text-sm" id="ps-download" href="{{ route('notifier.download') }}" download>Download Notifier</a>
+                    </div>
+                    <ol class="ps-how">
+                        <li>Open the downloaded <b>wwwebtech-notifier.zip</b>: right-click → <b>Extract All</b> → <b>Extract</b>.</li>
+                        <li>Open a new tab, paste <code>chrome://extensions</code> <button type="button" class="ps-copy" data-copy="chrome://extensions">Copy</button> and turn on <b>Developer mode</b> (top right).</li>
+                        <li>Click <b>Load unpacked</b> and choose the extracted <b>wwwebtech-notifier</b> folder.</li>
+                    </ol>
+                @endif
+                <p class="ps-wait" id="ps-wait" hidden><span class="ps-spin" aria-hidden="true"></span> Waiting for Chrome… this updates by itself when you come back.</p>
+                <p class="ps-small"><button type="button" class="ps-link" id="ps-check">I've added it, check again</button></p>
+            </div>
+        </li>
+
+        <li class="ps-step" data-step="done" hidden>
+            <span class="ps-dot" aria-hidden="true"></span>
+            <div class="ps-body">
+                <p class="ps-name">All set</p>
+                <p class="ps-hint" id="ps-done-text">You'll get Wwwebtech alerts on this computer.</p>
+                <p class="ps-small" id="ps-done-tip" hidden>Tip: keep <b>Continue running background apps when Google Chrome is closed</b> on in <code>chrome://settings/system</code> <button type="button" class="ps-copy" data-copy="chrome://settings/system">Copy</button></p>
+            </div>
+        </li>
+    </ol>
+
+    <div class="push-card__actions" id="ps-actions">
+        <button type="button" class="btn-cyan px-4 py-2 text-sm" id="ps-later">Not now</button>
     </div>
 </div>
-@endif
 
 <style>
     .push-card {
-        position: fixed; z-index: 9990; right: 20px; bottom: 20px; width: min(420px, calc(100vw - 32px));
-        display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: center;
-        padding: 16px 18px; border-radius: 20px;
+        position: fixed; z-index: 9990; right: 20px; bottom: 20px; width: min(430px, calc(100vw - 32px));
+        padding: 16px 18px; border-radius: 20px; max-height: calc(100vh - 40px); overflow: auto;
         background: var(--card-surface); border: 1px solid var(--card-border);
         box-shadow: var(--card-shadow), 0 24px 60px rgba(0,0,0,0.18);
         animation: lvpopsoft .45s var(--ease-pop, ease) both;
     }
     .push-card[hidden] { display: none; }
+    .ps-head { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
     .push-card__icon { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
     .push-card__title { font-weight: 650; font-size: 15px; color: var(--ink); }
     .push-card__sub { font-size: 13px; color: var(--ink2); margin-top: 2px; }
-    .push-card__actions { grid-column: 1 / -1; display: flex; gap: 10px; justify-content: flex-end; }
+    .ps-x { align-self: start; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--fill); color: var(--ink2); font-size: 18px; line-height: 1; cursor: pointer; }
+    .ps-steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; }
+    .ps-step { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 10px 4px; border-radius: 12px; }
+    .ps-step[hidden] { display: none; }
+    .ps-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); margin-top: 1px; position: relative; }
+    .ps-step.is-active .ps-dot { border-color: var(--accent); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / 0.16); }
+    .ps-step.is-done .ps-dot { border-color: var(--green-text, #1E9E4A); background: var(--green-text, #1E9E4A); }
+    .ps-step.is-done .ps-dot::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .ps-name { font-weight: 650; font-size: 14px; color: var(--ink); }
+    .ps-step:not(.is-active) .ps-hint, .ps-step:not(.is-active) .ps-row, .ps-step:not(.is-active) .ps-how,
+    .ps-step:not(.is-active) .ps-small, .ps-step:not(.is-active) .ps-wait { display: none; }
+    .ps-step[data-step="done"].is-done .ps-hint, .ps-step[data-step="done"].is-done .ps-small:not([hidden]) { display: block; }
+    .ps-step.is-done .ps-name { color: var(--ink2); }
+    .ps-step[data-step="done"].is-done .ps-name { color: var(--green-text, #1E9E4A); }
+    .ps-hint { font-size: 13px; color: var(--ink2); margin-top: 2px; line-height: 1.45; }
+    .ps-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .ps-row a { text-decoration: none; display: inline-flex; align-items: center; }
+    .ps-how { list-style: decimal; margin: 10px 0 0 18px; padding: 0; font-size: 13px; color: var(--ink2); line-height: 1.55; }
+    .ps-how li { margin-bottom: 4px; }
+    .ps-how b, .ps-hint b, .ps-small b { color: var(--ink); }
+    .ps-step code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: var(--fill); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
+    .ps-copy { font: inherit; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--card-solid, #fff); color: var(--accent-text); cursor: pointer; }
+    .ps-small { font-size: 12.5px; color: var(--ink2); margin-top: 8px; line-height: 1.45; }
+    .ps-link { font: inherit; border: 0; background: none; padding: 0; color: var(--accent-text); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+    .ps-wait { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink2); margin-top: 10px; }
+    .ps-wait[hidden] { display: none !important; }
+    .ps-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: ps-spin .8s linear infinite; }
+    @keyframes ps-spin { to { transform: rotate(360deg); } }
+    .push-card__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
     @media (max-width: 480px) {
         .push-card { right: 16px; left: 16px; bottom: 16px; width: auto; }
-        .push-card__actions > * { flex: 1; }
     }
 </style>
 
@@ -65,14 +133,14 @@
     var VAPID = @json($vapid);
     var SUBSCRIBE_URL = @json(route('push.subscribe'));
     var UNSUBSCRIBE_URL = @json(route('push.unsubscribe'));
-    var SNOOZE_KEY = 'www-push-snooze-until';
-    var SNOOZE_DAYS = 7;
     var EXT_ID = @json(config('webpush.extension.id'));
-    var EXT_URL = @json(config('webpush.extension.url'));
-    var HELPER_SNOOZE_KEY = 'www-push-helper-snooze-until';
+    var EXT_MODE = @json($extMode);           // store | manual | off
+    var SNOOZE_KEY = 'www-push-snooze-until';
+    var RESUME_KEY = 'www-push-setup-resume';
+    var SNOOZE_DAYS = 7;
 
     var supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
-    var card = document.getElementById('push-card');
+    var card = document.getElementById('push-setup');
 
     function csrf() {
         var m = document.querySelector('meta[name="csrf-token"]');
@@ -109,11 +177,26 @@
         });
     }
 
-    // Is the Wwwebtech Notifier extension installed? (It lists this site in externally_connectable.)
-    var helperCheck = null;
-    function helperInstalled() {
-        if (helperCheck) return helperCheck;
-        helperCheck = new Promise(function (resolve) {
+    function isMobile() {
+        if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') return navigator.userAgentData.mobile;
+        return /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+    }
+
+    function isDesktopChrome() {
+        var brands = navigator.userAgentData && navigator.userAgentData.brands;
+        return !isMobile() && !!(brands && brands.some(function (b) { return b.brand === 'Google Chrome'; }));
+    }
+
+    // Opened from a Chrome shortcut / installed app (its own window) rather than a normal tab
+    function isInstalled() {
+        return ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay'].some(function (m) {
+            return window.matchMedia('(display-mode: ' + m + ')').matches;
+        }) || navigator.standalone === true;
+    }
+
+    // ---- Wwwebtech Notifier extension (it lists this site in externally_connectable) -------------
+    function pingHelper() {
+        return new Promise(function (resolve) {
             try {
                 if (!EXT_ID || !window.chrome || !chrome.runtime || !chrome.runtime.sendMessage) return resolve(false);
                 var done = false, finish = function (v) { if (!done) { done = true; resolve(v); } };
@@ -124,9 +207,11 @@
                 setTimeout(function () { finish(false); }, 1500);
             } catch (e) { resolve(false); }
         });
-        return helperCheck;
     }
+    var helperCheck = null;
+    function helperInstalled() { return helperCheck || (helperCheck = pingHelper()); }
 
+    // ---- Subscribing --------------------------------------------------------------------------------
     function save(sub) {
         var json = sub.toJSON();
         var enc = (PushManager.supportedContentEncodings || ['aes128gcm'])[0];
@@ -136,18 +221,6 @@
                 mobile: isMobile(), installed: isInstalled(), background: helper
             });
         });
-    }
-
-    function isMobile() {
-        if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') return navigator.userAgentData.mobile;
-        return /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
-    }
-
-    // Opened from a Chrome shortcut / installed app (its own window) rather than a normal tab
-    function isInstalled() {
-        return ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay'].some(function (m) {
-            return window.matchMedia('(display-mode: ' + m + ')').matches;
-        }) || navigator.standalone === true;
     }
 
     // pushManager.subscribe() needs an ACTIVE worker; on a first visit register() resolves while the
@@ -176,38 +249,130 @@
         });
     }
 
-    function hideCard() { if (card) card.hidden = true; }
+    // ---- Setup card ---------------------------------------------------------------------------------
+    var wantHelper = supported && EXT_MODE !== 'off' && isDesktopChrome();
+    var helperFound = false;
+    var watching = null;
 
-    // Desktop Chrome stops receiving when fully closed; offer the companion extension once notifications are on
-    function offerHelper(helper) {
-        var hc = document.getElementById('push-helper-card');
-        var isChrome = !!(navigator.userAgentData && navigator.userAgentData.brands &&
-            navigator.userAgentData.brands.some(function (b) { return b.brand === 'Google Chrome'; }));
-        if (!hc || helper || !EXT_URL || isMobile() || !isChrome) return;
-        var until = 0;
-        try { until = parseInt(localStorage.getItem(HELPER_SNOOZE_KEY) || '0', 10); } catch (e) {}
-        if (Date.now() < until) return;
-        var later = function () {
-            try { localStorage.setItem(HELPER_SNOOZE_KEY, String(Date.now() + 14 * 864e5)); } catch (e) {}
-            hc.hidden = true;
-        };
-        document.getElementById('push-helper-later').addEventListener('click', later);
-        document.getElementById('push-helper-add').addEventListener('click', function () { setTimeout(function () { hc.hidden = true; }, 300); });
-        setTimeout(function () { hc.hidden = false; }, 6000);
+    function step(name) { return card && card.querySelector('[data-step="' + name + '"]'); }
+    function setState(name, state) {
+        var el = step(name);
+        if (!el) return;
+        el.hidden = state === 'hidden';
+        el.classList.toggle('is-active', state === 'active');
+        el.classList.toggle('is-done', state === 'done');
     }
 
+    function render() {
+        if (!card) return;
+        var granted = Notification.permission === 'granted';
+        var needHelper = wantHelper && !helperFound;
+
+        setState('notify', granted ? 'done' : 'active');
+        setState('helper', !wantHelper ? 'hidden' : (!granted ? 'pending' : (needHelper ? 'active' : 'done')));
+        setState('done', granted && !needHelper ? 'done' : 'hidden');
+
+        document.getElementById('ps-title').textContent = wantHelper ? 'Set up Wwwebtech alerts' : 'Turn on notifications';
+        document.getElementById('ps-sub').textContent = wantHelper
+            ? (granted ? 'One more step for alerts when Chrome is closed.' : 'Two quick steps on this computer.')
+            : 'Get Wwwebtech updates on this device.';
+        document.getElementById('ps-done-text').textContent = helperFound
+            ? "You'll get Wwwebtech alerts on this computer, even when Chrome is closed."
+            : "You'll get Wwwebtech alerts on this device.";
+        document.getElementById('ps-done-tip').hidden = !helperFound;
+        document.getElementById('ps-actions').hidden = granted && !needHelper;
+        if (granted && !needHelper) setTimeout(function () { card.hidden = true; }, 12000);
+    }
+
+    function show(delayMs) {
+        if (!card) return;
+        render();
+        var geo = document.getElementById('geo-modal');
+        var waited = 0;
+        (function showWhenFree() {
+            var geoOpen = geo && geo.style.display !== 'none';
+            if (waited >= delayMs && !geoOpen) { card.hidden = false; return; }
+            waited += 500;
+            setTimeout(showWhenFree, 500);
+        })();
+    }
+
+    function snooze() {
+        try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_DAYS * 864e5)); } catch (e) {}
+        stopWatching();
+        card.hidden = true;
+    }
+    function snoozed() {
+        var until = 0;
+        try { until = parseInt(localStorage.getItem(SNOOZE_KEY) || '0', 10); } catch (e) {}
+        return Date.now() < until;
+    }
+
+    // After "Add to Chrome" / "Download", look for the extension. Chrome exposes it to this page only
+    // after a reload, so coming back to this tab reloads the page and reopens the card.
+    function onHelperFound() {
+        helperFound = true;
+        helperCheck = Promise.resolve(true);
+        stopWatching();
+        try { sessionStorage.removeItem(RESUME_KEY); } catch (e) {}
+        // Tell the server this device now receives with Chrome closed
+        subscribe().catch(function (e) { console.warn('[push]', e); });
+        render();
+    }
+    function checkNow() {
+        pingHelper().then(function (found) {
+            if (found) return onHelperFound();
+            if (!window.chrome || !chrome.runtime || !chrome.runtime.sendMessage) {
+                try { sessionStorage.setItem(RESUME_KEY, '1'); } catch (e) {}
+                location.reload();
+            }
+        });
+    }
+    function startWatching() {
+        document.getElementById('ps-wait').hidden = false;
+        try { sessionStorage.setItem(RESUME_KEY, '1'); } catch (e) {}
+        if (watching) return;
+        watching = setInterval(function () { pingHelper().then(function (f) { if (f) onHelperFound(); }); }, 2500);
+        document.addEventListener('visibilitychange', onVisible);
+    }
+    function stopWatching() {
+        if (watching) clearInterval(watching);
+        watching = null;
+        document.removeEventListener('visibilitychange', onVisible);
+        var w = document.getElementById('ps-wait'); if (w) w.hidden = true;
+    }
+    function onVisible() { if (document.visibilityState === 'visible') checkNow(); }
+
+    if (card) {
+        document.getElementById('ps-allow').addEventListener('click', function () {
+            window.WwwPush.enable().then(render).catch(function (e) { console.warn('[push]', e); render(); });
+        });
+        document.getElementById('ps-later').addEventListener('click', snooze);
+        document.getElementById('ps-x').addEventListener('click', snooze);
+        document.getElementById('ps-check').addEventListener('click', checkNow);
+        ['ps-add', 'ps-download'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('click', function () { startWatching(); });
+        });
+        card.querySelectorAll('[data-copy]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                var text = b.dataset.copy;
+                (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+                    b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+                }).catch(function () { window.prompt('Copy this address:', text); });
+            });
+        });
+    }
+
+    // ---- Public API --------------------------------------------------------------------------------
     window.WwwPush = {
         supported: supported,
         permission: function () { return supported ? Notification.permission : 'unsupported'; },
         enable: function () {
             if (!supported) return Promise.reject(new Error('Push notifications are not supported in this browser.'));
             return Notification.requestPermission().then(function (p) {
-                hideCard();
                 if (p !== 'granted') throw new Error('Notifications were not allowed.');
-                return subscribe().then(function (sub) {
-                    helperInstalled().then(offerHelper);
-                    return sub;
-                });
+                return subscribe();
             });
         },
         disable: function () {
@@ -217,47 +382,49 @@
                 var endpoint = sub.endpoint;
                 return sub.unsubscribe().then(function () { return post(UNSUBSCRIBE_URL, { endpoint: endpoint }); });
             });
+        },
+        // Reopen the setup card from anywhere (e.g. a "Notification settings" link)
+        openSetup: function () {
+            if (!card || !supported) return;
+            try { localStorage.removeItem(SNOOZE_KEY); } catch (e) {}
+            helperInstalled().then(function (h) { helperFound = h; show(0); });
         }
     };
 
+    // ---- Start --------------------------------------------------------------------------------------
     if (!supported) return;
 
-    // Already allowed: keep the server copy fresh once per browser session
-    if (Notification.permission === 'granted') {
-        helperInstalled().then(function (helper) {
+    helperInstalled().then(function (helper) {
+        helperFound = helper;
+
+        if (Notification.permission === 'granted') {
             // Separate key per window type and extension state, so opening the Chrome shortcut, or
             // adding/removing the Notifier extension, is reported again
             var syncKey = 'www-push-synced-' + (isInstalled() ? 'app' : 'tab') + (helper ? '-bg' : '');
             if (!sessionStorage.getItem(syncKey)) {
                 subscribe().then(function () { sessionStorage.setItem(syncKey, '1'); }).catch(function (e) { console.warn('[push]', e); });
             }
-            offerHelper(helper);
-        });
-        return;
-    }
-    if (Notification.permission === 'denied' || !card) return;
+        }
 
-    var snooze = 0;
-    try { snooze = parseInt(localStorage.getItem(SNOOZE_KEY) || '0', 10); } catch (e) {}
-    if (Date.now() < snooze) return;
+        // Shortcut link for new computers: /dashboard?setup=alerts opens the card right away
+        if (/(?:^|[?&])setup=alerts(?:&|$)/.test(location.search)) {
+            if (Notification.permission !== 'denied') { show(0); return; }
+        }
 
-    document.getElementById('push-allow').addEventListener('click', function () {
-        window.WwwPush.enable().catch(function (e) { console.warn('[push]', e); });
+        var resuming = false;
+        try { resuming = sessionStorage.getItem(RESUME_KEY) === '1'; } catch (e) {}
+        if (resuming) {
+            // Came back from installing: show the result straight away
+            try { sessionStorage.removeItem(RESUME_KEY); } catch (e) {}
+            if (helper) { onHelperFound(); show(0); return; }
+            show(0); startWatching(); return;
+        }
+
+        if (Notification.permission === 'denied' || !card || snoozed()) return;
+        var needNotify = Notification.permission !== 'granted';
+        var needHelper = wantHelper && !helper;
+        if (needNotify || needHelper) show(needNotify ? 4000 : 6000);
     });
-    document.getElementById('push-later').addEventListener('click', function () {
-        try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_DAYS * 864e5)); } catch (e) {}
-        hideCard();
-    });
-
-    // Show after a short delay, and never on top of the location prompt
-    var geo = document.getElementById('geo-modal');
-    var waited = 0;
-    (function showWhenFree() {
-        var geoOpen = geo && geo.style.display !== 'none';
-        if (waited >= 4000 && !geoOpen) { card.hidden = false; return; }
-        waited += 500;
-        setTimeout(showWhenFree, 500);
-    })();
 })();
 </script>
 @endif

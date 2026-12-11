@@ -85,6 +85,9 @@ device's service worker confirmed it displayed it) and **Clicked**, and per devi
   README): it keeps Chrome running in the background and starts it with the computer. Devices with it show
   **Works with Chrome closed** in the admin. Websites cannot install extensions themselves; once it is on the
   Chrome Web Store, set `WEBPUSH_EXTENSION_URL` and desktop Chrome visitors get an **Add to Chrome** prompt.
+- The dashboard's **Set up alerts** card walks desktop Chrome visitors through it: Allow notifications, then
+  add the Notifier (`WEBPUSH_EXTENSION_OFFER=store`: Add to Chrome; `manual`: download + 3 steps), then
+  "All set" once the extension is detected. Link `/dashboard?setup=alerts` opens the card directly.
 - Microsoft Edge on Windows keeps running in the background by default and receives with its windows closed.
 
 ## Sending
