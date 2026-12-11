@@ -57,7 +57,12 @@
                     </div>
                     <ol class="ps-how">
                         <li>Open the downloaded <b>wwwebtech-notifier.zip</b>: right-click → <b>Extract All</b> → <b>Extract</b>.</li>
-                        <li>Open a new tab, paste <code>chrome://extensions</code> <button type="button" class="ps-copy" data-copy="chrome://extensions">Copy</button> and turn on <b>Developer mode</b> (top right).</li>
+                        <li>
+                            Open Chrome's Extensions page:
+                            <button type="button" class="ps-copy-btn" data-copy="chrome://extensions">Copy page address</button>
+                            <span class="ps-keys" hidden>Copied. Now press <kbd data-mod>Ctrl</kbd>+<kbd>T</kbd>, then <kbd data-mod>Ctrl</kbd>+<kbd>V</kbd>, then <kbd>Enter</kbd>.</span>
+                            Turn on <b>Developer mode</b> (top right).
+                        </li>
                         <li>Click <b>Load unpacked</b> and choose the extracted <b>wwwebtech-notifier</b> folder.</li>
                     </ol>
                 @endif
@@ -71,7 +76,10 @@
             <div class="ps-body">
                 <p class="ps-name">All set</p>
                 <p class="ps-hint" id="ps-done-text">You'll get Wwwebtech alerts on this computer.</p>
-                <p class="ps-small" id="ps-done-tip" hidden>Tip: keep <b>Continue running background apps when Google Chrome is closed</b> on in <code>chrome://settings/system</code> <button type="button" class="ps-copy" data-copy="chrome://settings/system">Copy</button></p>
+                <p class="ps-small" id="ps-done-tip" hidden>Tip: keep <b>Continue running background apps when Google Chrome is closed</b> on in Chrome's System settings.
+                    <button type="button" class="ps-copy-btn" data-copy="chrome://settings/system">Copy page address</button>
+                    <span class="ps-keys" hidden>Copied. Press <kbd data-mod>Ctrl</kbd>+<kbd>T</kbd>, <kbd data-mod>Ctrl</kbd>+<kbd>V</kbd>, <kbd>Enter</kbd>.</span>
+                </p>
             </div>
         </li>
     </ol>
@@ -115,7 +123,11 @@
     .ps-how li { margin-bottom: 4px; }
     .ps-how b, .ps-hint b, .ps-small b { color: var(--ink); }
     .ps-step code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: var(--fill); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
-    .ps-copy { font: inherit; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--card-solid, #fff); color: var(--accent-text); cursor: pointer; }
+    .ps-copy-btn { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; font: inherit; font-size: 12.5px; font-weight: 650; padding: 4px 10px; border-radius: 8px; border: 1px solid rgb(var(--accent-rgb) / 0.35); background: rgb(var(--accent-rgb) / 0.08); color: var(--accent-text); cursor: pointer; }
+    .ps-copy-btn.is-copied { border-color: var(--green-text, #1E9E4A); color: var(--green-text, #1E9E4A); background: rgb(var(--green-rgb, 30 158 74) / 0.10); }
+    .ps-keys { display: block; margin: 2px 0 4px; padding: 6px 9px; border-radius: 8px; background: var(--fill); color: var(--ink); font-size: 12.5px; }
+    .ps-keys[hidden] { display: none; }
+    .ps-step kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 5px; border: 1px solid var(--line); border-bottom-width: 2px; background: var(--card-solid, #fff); font: 600 11.5px/18px ui-monospace, Menlo, Consolas, monospace; text-align: center; color: var(--ink); }
     .ps-small { font-size: 12.5px; color: var(--ink2); margin-top: 8px; line-height: 1.45; }
     .ps-link { font: inherit; border: 0; background: none; padding: 0; color: var(--accent-text); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
     .ps-wait { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink2); margin-top: 10px; }
@@ -356,12 +368,21 @@
             var el = document.getElementById(id);
             if (el) el.addEventListener('click', function () { startWatching(); });
         });
+        // Chrome never lets a website open chrome:// pages (links and window.open to them are blocked),
+        // so copy the address and show the 3 keys that open it: new tab, paste, Enter.
+        var mac = /Mac/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '');
+        if (mac) card.querySelectorAll('kbd[data-mod]').forEach(function (k) { k.textContent = '⌘'; });
         card.querySelectorAll('[data-copy]').forEach(function (b) {
+            var label = b.textContent;
             b.addEventListener('click', function () {
                 var text = b.dataset.copy;
+                var keys = b.parentNode.querySelector('.ps-keys');
                 (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
-                    b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
-                }).catch(function () { window.prompt('Copy this address:', text); });
+                    b.textContent = '✓ Copied';
+                    b.classList.add('is-copied');
+                    if (keys) keys.hidden = false;
+                    setTimeout(function () { b.textContent = label; b.classList.remove('is-copied'); }, 4000);
+                }).catch(function () { window.prompt('Copy this address, then paste it into a new tab:', text); });
             });
         });
     }
