@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -36,6 +37,10 @@ return new class extends Migration
         Schema::table('push_subscriptions', function (Blueprint $table) {
             $table->timestamp('last_delivered_at')->nullable();
         });
+
+        // Notifications sent before this change: nothing reached a device means it failed
+        DB::table('push_messages')->where('sent', 0)->update(['status' => 'failed']);
+        DB::table('push_messages')->whereNull('sent_at')->update(['sent_at' => DB::raw('created_at')]);
     }
 
     public function down(): void
