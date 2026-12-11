@@ -351,6 +351,14 @@ class PushNotificationsTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertDontSee('href="javascript:', false);
 
+        $withButtons = PushMessage::create([
+            'title' => 'N', 'body' => 'B', 'status' => 'sent', 'rich_body' => 'x', 'url' => '/dashboard',
+            'actions' => [['title' => 'Open dashboard', 'url' => '/dashboard'], ['title' => 'Site', 'url' => 'https://wwwebtech.in']],
+        ]);
+        $html = $this->get("/m/{$withButtons->id}")->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, 'href="/dashboard"'), 'Each destination appears once');
+        $this->assertStringContainsString('href="https://wwwebtech.in"', $html);
+
         $scheduled = PushMessage::create(['title' => 'S', 'body' => 'B', 'status' => 'scheduled', 'rich_body' => 'x']);
         $this->get("/m/{$scheduled->id}")->assertNotFound();
         $plain = PushMessage::create(['title' => 'P', 'body' => 'B', 'status' => 'sent']);

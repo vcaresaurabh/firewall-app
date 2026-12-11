@@ -45,14 +45,21 @@
             <h1>{{ $message->title }}</h1>
             <p class="when" data-ts="{{ optional($message->sent_at)->toIso8601String() }}">{{ optional($message->sent_at)->format('d M Y, H:i') }} UTC</p>
             <div class="rich">{!! $html !!}</div>
+            @php
+                // One button per destination: the notification's own page first, then its buttons, then the dashboard
+                $links = [];
+                if ($message->url && $message->url !== '/') {
+                    $links[$message->url] = ['title' => 'Continue', 'primary' => true];
+                }
+                foreach ($message->actions ?? [] as $a) {
+                    $links[$a['url']] ??= ['title' => $a['title'], 'primary' => false];
+                }
+                $links['/dashboard'] ??= ['title' => 'Open dashboard', 'primary' => false];
+            @endphp
             <div class="buttons">
-                @if($message->url && $message->url !== '/')
-                    <a class="cta" href="{{ $message->url }}">Continue</a>
-                @endif
-                @foreach($message->actions ?? [] as $a)
-                    <a class="btn2" href="{{ $a['url'] }}" @if(str_starts_with($a['url'], 'https://')) target="_blank" rel="noopener noreferrer" @endif>{{ $a['title'] }}</a>
+                @foreach($links as $href => $l)
+                    <a class="{{ $l['primary'] ? 'cta' : 'btn2' }}" href="{{ $href }}" @if(str_starts_with($href, 'https://')) target="_blank" rel="noopener noreferrer" @endif>{{ $l['title'] }}</a>
                 @endforeach
-                <a class="btn2" href="/dashboard">Open dashboard</a>
             </div>
         </div>
     </article>
