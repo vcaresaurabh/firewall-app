@@ -23,8 +23,9 @@ return [
     // Contact for the push service: mailto: address or https: URL
     'subject' => env('VAPID_SUBJECT', 'mailto:admin@wwwebtech.in'),
 
-    // Seconds Google keeps a notification for a device that is offline
-    'ttl' => (int) env('WEBPUSH_TTL', 86400),
+    // Seconds Google keeps a notification for a device that is offline or whose Chrome is closed:
+    // it is shown as soon as Chrome runs again within this time. 2419200 = 4 weeks, the most Google allows.
+    'ttl' => (int) env('WEBPUSH_TTL', 2419200),
 
     // Icons shown in the notification
     'icon' => '/images/push/icon-192.png',

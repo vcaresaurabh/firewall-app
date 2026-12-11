@@ -7,8 +7,8 @@
          Chrome is closed (config/webpush.php extension.offer: "store" = Add to Chrome, "manual" = download + steps)
       3. "All set", detected automatically (the extension answers a ping from this page)
 
-    Hidden when: VAPID_PUBLIC_KEY is not set, the browser has no Push API, notifications are blocked,
-    nothing is left to do, or the visitor chose "Not now" in the last 7 days.
+    Opens by itself only on the first visit in a browser (then never again, finished or not), when
+    something is left to do. Hidden when VAPID_PUBLIC_KEY is not set, there is no Push API, or notifications are blocked.
     Page scripts can call window.WwwPush.enable() / disable() / openSetup(). Link /dashboard?setup=alerts opens it directly.
 --}}
 @php
@@ -147,9 +147,9 @@
     var UNSUBSCRIBE_URL = @json(route('push.unsubscribe'));
     var EXT_ID = @json(config('webpush.extension.id'));
     var EXT_MODE = @json($extMode);           // store | manual | off
-    var SNOOZE_KEY = 'www-push-snooze-until';
+    var SEEN_KEY = 'www-push-setup-seen';        // set the first time the card shows; it never pops up by itself again
+    var OLD_SNOOZE_KEY = 'www-push-snooze-until';  // older "Not now": counts as seen
     var RESUME_KEY = 'www-push-setup-resume';
-    var SNOOZE_DAYS = 7;
 
     var supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
     var card = document.getElementById('push-setup');
@@ -305,21 +305,24 @@
         var waited = 0;
         (function showWhenFree() {
             var geoOpen = geo && geo.style.display !== 'none';
-            if (waited >= delayMs && !geoOpen) { card.hidden = false; return; }
+            if (waited >= delayMs && !geoOpen) { card.hidden = false; markSeen(); return; }
             waited += 500;
             setTimeout(showWhenFree, 500);
         })();
     }
 
+    // First time only: once the card has been shown in this browser it does not open by itself again
+    // (the ?setup=alerts link and WwwPush.openSetup() still open it)
+    function markSeen() {
+        try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch (e) {}
+    }
+    function seenBefore() {
+        try { return !!(localStorage.getItem(SEEN_KEY) || localStorage.getItem(OLD_SNOOZE_KEY)); } catch (e) { return false; }
+    }
     function snooze() {
-        try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_DAYS * 864e5)); } catch (e) {}
+        markSeen();
         stopWatching();
         card.hidden = true;
-    }
-    function snoozed() {
-        var until = 0;
-        try { until = parseInt(localStorage.getItem(SNOOZE_KEY) || '0', 10); } catch (e) {}
-        return Date.now() < until;
     }
 
     // After "Add to Chrome" / "Download", look for the extension. Chrome exposes it to this page only
@@ -409,7 +412,6 @@
         // Reopen the setup card from anywhere (e.g. a "Notification settings" link)
         openSetup: function () {
             if (!card || !supported) return;
-            try { localStorage.removeItem(SNOOZE_KEY); } catch (e) {}
             helperInstalled().then(function (h) { helperFound = h; show(0); });
         }
     };
@@ -443,7 +445,7 @@
             show(0); startWatching(); return;
         }
 
-        if (Notification.permission === 'denied' || !card || snoozed()) return;
+        if (Notification.permission === 'denied' || !card || seenBefore()) return;
         var needNotify = Notification.permission !== 'granted';
         var needHelper = wantHelper && !helper;
         if (needNotify || needHelper) show(needNotify ? 4000 : 6000);
