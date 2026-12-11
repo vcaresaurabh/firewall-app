@@ -1,11 +1,11 @@
 /*
- * Wwwebtech Notifier
+ * Network Firewall Notifier
  *
  * Chrome on Windows, macOS and Linux exits when its last window closes, and then no website can
  * receive push notifications. The "background" permission in manifest.json tells Chrome to keep
  * running in the background (and to start with the computer) while this extension is installed and
  * the Chrome setting "Continue running background apps when Google Chrome is closed" is on.
- * The Wwwebtech site's own service worker then keeps receiving its notifications.
+ * The Home Network Firewall site's own service worker then keeps receiving its notifications.
  *
  * The site asks "is the helper installed?" through chrome.runtime.sendMessage (externally_connectable).
  */

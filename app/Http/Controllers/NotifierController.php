@@ -7,7 +7,7 @@ use RuntimeException;
 use ZipArchive;
 
 /**
- * /notifier/download: the Wwwebtech Notifier Chrome extension as a zip, for the manual install shown in the
+ * /notifier/download: the Network Firewall Notifier Chrome extension as a zip, for the manual install shown in the
  * dashboard's "Set up alerts" card (WEBPUSH_EXTENSION_OFFER=manual) and in the admin panel.
  * Visitors normally install it from the Chrome Web Store instead (WEBPUSH_EXTENSION_OFFER=store).
  */
@@ -30,7 +30,7 @@ class NotifierController extends Controller
         $files = $this->files($source);
         $stamp = substr(sha1(implode('|', array_map(fn ($f) => $f.':'.filemtime($source.'/'.$f).':'.filesize($source.'/'.$f), $files))), 0, 10);
         $dir = storage_path('app/notifier');
-        $zipPath = "{$dir}/wwwebtech-notifier-{$manifest['version']}-{$stamp}.zip";
+        $zipPath = "{$dir}/network-firewall-{$manifest['version']}-{$stamp}.zip";
 
         if (! is_file($zipPath)) {
             if (! class_exists(ZipArchive::class)) {
@@ -41,12 +41,12 @@ class NotifierController extends Controller
             $zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
             foreach ($files as $f) {
                 // One top folder, so "Extract All" gives a folder to pick in "Load unpacked"
-                $zip->addFile($source.'/'.$f, 'wwwebtech-notifier/'.$f);
+                $zip->addFile($source.'/'.$f, 'network-firewall/'.$f);
             }
             $zip->close();
         }
 
-        return response()->download($zipPath, 'wwwebtech-notifier.zip', [
+        return response()->download($zipPath, 'network-firewall.zip', [
             'Content-Type' => 'application/zip',
             'Cache-Control' => 'no-store',
         ]);

@@ -266,7 +266,7 @@ class AdminPushController extends Controller
     public function test(PushSubscription $device, PushSender $sender)
     {
         $message = PushMessage::create([
-            'title' => 'Wwwebtech test notification',
+            'title' => 'Home Network Firewall test notification',
             'body' => 'Notifications are working on this device.',
             'url' => '/',
             'target' => 'device:'.$device->id,

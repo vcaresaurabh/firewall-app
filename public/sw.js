@@ -1,5 +1,5 @@
 /*
- * Wwwebtech Firewall service worker: shows Chrome push notifications (desktop and Android).
+ * Home Network Firewall service worker: shows Chrome push notifications (desktop and Android).
  * Served from the site root so its scope covers the whole app.
  *
  * Chrome starts this worker by itself when a push arrives, even when no tab of the site is open
@@ -38,7 +38,7 @@ self.addEventListener('push', function (event) {
         try { data = event.data.json(); } catch (e) { data = { body: event.data.text() }; }
     }
 
-    var title = data.title || 'Wwwebtech Firewall';
+    var title = data.title || 'Home Network Firewall';
     var actions = Array.isArray(data.actions) ? data.actions.slice(0, 2) : [];
     var options = {
         body: data.body || '',

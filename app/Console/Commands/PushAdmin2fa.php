@@ -42,10 +42,10 @@ class PushAdmin2fa extends Command
         $label = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'admin';
 
         $this->line('1) In Google Authenticator (or Microsoft Authenticator, Authy): + → "Enter a setup key"');
-        $this->line('   Account: Wwwebtech admin   Key: '.trim(chunk_split($secret, 4, ' ')).'   Type: Time based');
+        $this->line('   Account: Home Network Firewall admin   Key: '.trim(chunk_split($secret, 4, ' ')).'   Type: Time based');
         $this->newLine();
         $this->line('   Or open this address on the phone:');
-        $this->line('   '.Totp::uri($secret, $label, 'Wwwebtech Admin'));
+        $this->line('   '.Totp::uri($secret, $label, 'Home Network Firewall Admin'));
         $this->newLine();
         $this->line('2) Add this line to .env (this signs out current admin sessions):');
         $this->line('ADMIN_TOTP_SECRET='.$secret);

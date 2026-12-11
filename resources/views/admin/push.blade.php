@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <title>Push notifications · Wwwebtech Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>Push notifications · Home Network Firewall Admin</title>
     <link rel="icon" type="image/png" sizes="192x192" href="/images/push/icon-192.png">
     @include('partials.live-head')
     @vite(['resources/css/live-standalone.css'])
@@ -200,7 +201,7 @@
         <img src="/images/push/icon-192.png" alt="">
         <div>
             <h1>Push notifications</h1>
-            <p>Wwwebtech Admin · Chrome on phones and computers</p>
+            <p>Home Network Firewall Admin · Chrome on phones and computers</p>
         </div>
         <span class="spacer"></span>
         <a class="btn site" href="{{ $siteUrl }}" target="_blank" rel="noopener">Open site</a>
@@ -534,7 +535,7 @@
                                     <div>
                                         <b>{{ $d->browser ?? 'Chrome' }} on {{ $d->os ?? 'Unknown' }}</b>
                                         @if($d->installed) <span class="badge">Shortcut</span>@endif
-                                        @if($d->background) <span class="badge badge--ok" title="Wwwebtech Notifier extension found: keeps receiving after Chrome is closed">Works with Chrome closed</span>@elseif($d->platform === 'mobile') <span class="badge badge--ok" title="Android delivers even when Chrome is closed">Works with Chrome closed</span>@endif
+                                        @if($d->background) <span class="badge badge--ok" title="Network Firewall Notifier extension found: keeps receiving after Chrome is closed">Works with Chrome closed</span>@elseif($d->platform === 'mobile') <span class="badge badge--ok" title="Android delivers even when Chrome is closed">Works with Chrome closed</span>@endif
                                         <small>#{{ $d->id }} · {{ $d->platform === 'mobile' ? 'Phone' : 'Computer' }}</small>
                                     </div>
                                 </div>
@@ -614,10 +615,10 @@
             <li>Click <b>Allow</b> on the "Turn on notifications" card, then <b>Allow</b> in Chrome's prompt.</li>
             <li>For a shortcut: Chrome menu <b>⋮</b> → <b>Add to Home screen</b> (phone) or <b>Cast, save and share → Install page as app</b> (computer), then open the site from it once.</li>
             <li>The device appears in the list above. Use <b>Test</b> to check it.</li>
-            <li>With the site closed, notifications still arrive. With Chrome fully closed, <b>Android</b> still gets them. <b>Windows and Mac</b> need the <b>Wwwebtech Notifier</b> extension (below); without it they arrive as soon as Chrome opens again, within the "keep trying" time.</li>
+            <li>With the site closed, notifications still arrive. With Chrome fully closed, <b>Android</b> still gets them. <b>Windows and Mac</b> need the <b>Network Firewall Notifier</b> extension (below); without it they arrive as soon as Chrome opens again, within the "keep trying" time.</li>
         </ol>
         <h2 style="margin-top:18px">Notifications with Chrome closed (computers)</h2>
-        <p class="hint">Chrome on a computer exits when its last window closes, and then no website can receive notifications. The <b>Wwwebtech Notifier</b> extension keeps Chrome running quietly in the background and starts it with the computer. Devices that have it show <span class="badge badge--ok">Works with Chrome closed</span>.</p>
+        <p class="hint">Chrome on a computer exits when its last window closes, and then no website can receive notifications. The <b>Network Firewall Notifier</b> extension keeps Chrome running quietly in the background and starts it with the computer. Devices that have it show <span class="badge badge--ok">Works with Chrome closed</span>.</p>
         <ol class="steps">
             @php($offer = config('webpush.extension.offer'))
             @if($offer === 'store' && config('webpush.extension.url'))
@@ -628,7 +629,7 @@
                 <li>Visitors are not offered it yet. Publish the <code>chrome-extension</code> folder on the Chrome Web Store (see <code>chrome-extension/README.md</code>) and set <code>WEBPUSH_EXTENSION_URL</code>, or set <code>WEBPUSH_EXTENSION_OFFER=manual</code> to offer the download.</li>
             @endif
             <li>Setting up a new computer? Open <a href="{{ url('/dashboard?setup=alerts') }}" target="_blank" rel="noopener"><code>{{ url('/dashboard?setup=alerts') }}</code></a> on it: the setup card opens right away.</li>
-            <li>On any computer by hand: <a class="btn btn--sm" href="{{ route('notifier.download') }}">Download extension (.zip)</a> → extract it → open <b>chrome://extensions</b>, turn on <b>Developer mode</b>, click <b>Load unpacked</b> and pick the extracted <b>wwwebtech-notifier</b> folder.</li>
+            <li>On any computer by hand: <a class="btn btn--sm" href="{{ route('notifier.download') }}">Download extension (.zip)</a> → extract it → open <b>chrome://extensions</b>, turn on <b>Developer mode</b>, click <b>Load unpacked</b> and pick the extracted <b>network-firewall</b> folder.</li>
             <li>In <b>chrome://settings/system</b>, keep <b>Continue running background apps when Google Chrome is closed</b> on.</li>
             <li>Open the site once in that Chrome, so the device shows the badge.</li>
         </ol>

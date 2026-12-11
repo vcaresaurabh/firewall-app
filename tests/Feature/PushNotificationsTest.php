@@ -108,7 +108,7 @@ class PushNotificationsTest extends TestCase
         $this->postJson('/push/subscribe', $payload + ['background' => false])->assertOk();
         $this->assertFalse(PushSubscription::sole()->background);
 
-        $this->admin()->get('/admin/push')->assertOk()->assertSee('Wwwebtech Notifier');
+        $this->admin()->get('/admin/push')->assertOk()->assertSee('Network Firewall Notifier');
     }
 
     public function test_notifier_download_is_a_loadable_zip(): void
@@ -118,15 +118,15 @@ class PushNotificationsTest extends TestCase
 
         config(['webpush.extension.offer' => 'manual']);
         $res = $this->get('/notifier/download')->assertOk();
-        $this->assertStringContainsString('wwwebtech-notifier.zip', (string) $res->headers->get('content-disposition'));
+        $this->assertStringContainsString('network-firewall.zip', (string) $res->headers->get('content-disposition'));
 
         $zip = new \ZipArchive();
         $this->assertTrue($zip->open($res->getFile()->getPathname()) === true);
-        $manifest = json_decode($zip->getFromName('wwwebtech-notifier/manifest.json'), true);
-        $this->assertSame('Wwwebtech Notifier', $manifest['name']);
+        $manifest = json_decode($zip->getFromName('network-firewall/manifest.json'), true);
+        $this->assertSame('Network Firewall Notifier', $manifest['name']);
         $this->assertContains('background', $manifest['permissions']);
-        $this->assertNotFalse($zip->locateName('wwwebtech-notifier/background.js'));
-        $this->assertFalse($zip->locateName('wwwebtech-notifier/README.md'));
+        $this->assertNotFalse($zip->locateName('network-firewall/background.js'));
+        $this->assertFalse($zip->locateName('network-firewall/README.md'));
         $zip->close();
 
         config(['webpush.extension.offer' => 'off']);
@@ -136,7 +136,7 @@ class PushNotificationsTest extends TestCase
     public function test_setup_card_offers_the_right_extension_install(): void
     {
         config(['webpush.extension.offer' => 'manual']);
-        $this->get('/')->assertOk()->assertSee('Set up Wwwebtech alerts')->assertSee('id="ps-download"', false)->assertSee('Load unpacked')->assertDontSee('id="ps-add"', false);
+        $this->get('/')->assertOk()->assertSee('Set up Home Network Firewall alerts')->assertSee('id="ps-download"', false)->assertSee('Load unpacked')->assertDontSee('id="ps-add"', false);
 
         config(['webpush.extension.offer' => 'store', 'webpush.extension.url' => 'https://chromewebstore.google.com/detail/abc']);
         $this->get('/')->assertOk()->assertSee('id="ps-add"', false)->assertSee('https://chromewebstore.google.com/detail/abc')->assertDontSee('id="ps-download"', false);

@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>{{ $message->title }} · Wwwebtech</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>{{ $message->title }} · Home Network Firewall</title>
     <link rel="icon" type="image/png" sizes="192x192" href="/images/push/icon-192.png">
     <link rel="manifest" href="/manifest.webmanifest">
     @include('partials.live-head')
@@ -36,7 +37,7 @@
 </head>
 <body>
 <div class="wrap">
-    <div class="brand"><img src="/images/push/icon-192.png" alt=""> Wwwebtech</div>
+    <div class="brand"><img src="/images/push/icon-192.png" alt=""> Home Network Firewall</div>
     <article class="card">
         @if($message->image)
             <img class="hero" src="{{ $message->image }}" alt="">

@@ -21,7 +21,7 @@
             <div class="dh-brand">
                 {{-- Security emblem: the shared brand tile (components/live-emblem.blade.php), 64 px (56 px on phones) --}}
                 <x-live-emblem class="dh-emblem" />
-                <h1 class="font-bold lv-display dh-title">Wwwebtech Network Firewall</h1>
+                <h1 class="font-bold lv-display dh-title">Home Network Firewall Security</h1>
                 <p class="text-sm mt-1 dh-sub">REAL-TIME NETWORK SECURITY MONITORING</p>
             </div>
             <div class="flex items-center gap-4 dh-head__actions">

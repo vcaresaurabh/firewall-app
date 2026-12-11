@@ -7,7 +7,8 @@
     @if(config('app.mock_gate.hash'))
     <meta name="robots" content="noindex, nofollow, noarchive">
     @endif
-    <title>Wwwebtech Network Firewall</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>Network Security Firewall</title>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="/images/push/icon-192.png">
     @include('partials.live-head')

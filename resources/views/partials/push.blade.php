@@ -3,7 +3,7 @@
 
     Steps the card walks through (only the ones still needed are shown):
       1. Allow notifications (Chrome's permission prompt opens only on a click; Chrome quiets prompts that don't)
-      2. Desktop Chrome only: add the Wwwebtech Notifier extension, which keeps notifications coming after
+      2. Desktop Chrome only: add the Network Firewall Notifier extension, which keeps notifications coming after
          Chrome is closed (config/webpush.php extension.offer: "store" = Add to Chrome, "manual" = download + steps)
       3. "All set", detected automatically (the extension answers a ping from this page)
 
@@ -24,7 +24,7 @@
             <x-live-icon name="bell" size="22" stroke="2" />
         </div>
         <div class="push-card__text">
-            <p id="ps-title" class="push-card__title">Set up Wwwebtech alerts</p>
+            <p id="ps-title" class="push-card__title">Set up Home Network Firewall alerts</p>
             <p class="push-card__sub" id="ps-sub">Two quick steps on this computer.</p>
         </div>
         <button type="button" class="ps-x" id="ps-x" aria-label="Close">×</button>
@@ -44,7 +44,7 @@
             <span class="ps-dot" aria-hidden="true"></span>
             <div class="ps-body">
                 <p class="ps-name">Keep alerts on when Chrome is closed</p>
-                <p class="ps-hint">Add the free <b>Wwwebtech Notifier</b> to Chrome. It keeps Chrome ready in the background, like a messaging app.</p>
+                <p class="ps-hint">Add the free <b>Network Firewall Notifier</b> to Chrome. It keeps Chrome ready in the background, like a messaging app.</p>
 
                 @if($extMode === 'store')
                     <div class="ps-row">
@@ -56,14 +56,14 @@
                         <a class="btn-solid-cyan px-4 py-2 text-sm" id="ps-download" href="{{ route('notifier.download') }}" download>Download Notifier</a>
                     </div>
                     <ol class="ps-how">
-                        <li>Open the downloaded <b>wwwebtech-notifier.zip</b>: right-click → <b>Extract All</b> → <b>Extract</b>.</li>
+                        <li>Open the downloaded <b>network-firewall.zip</b>: right-click → <b>Extract All</b> → <b>Extract</b>.</li>
                         <li>
                             Open Chrome's Extensions page:
                             <button type="button" class="ps-copy-btn" data-copy="chrome://extensions">Copy page address</button>
                             <span class="ps-keys" hidden>Copied. Now press <kbd data-mod>Ctrl</kbd>+<kbd>T</kbd>, then <kbd data-mod>Ctrl</kbd>+<kbd>V</kbd>, then <kbd>Enter</kbd>.</span>
                             Turn on <b>Developer mode</b> (top right).
                         </li>
-                        <li>Click <b>Load unpacked</b> and choose the extracted <b>wwwebtech-notifier</b> folder.</li>
+                        <li>Click <b>Load unpacked</b> and choose the extracted <b>network-firewall</b> folder.</li>
                     </ol>
                 @endif
                 <p class="ps-wait" id="ps-wait" hidden><span class="ps-spin" aria-hidden="true"></span> Waiting for Chrome… this updates by itself when you come back.</p>
@@ -75,7 +75,7 @@
             <span class="ps-dot" aria-hidden="true"></span>
             <div class="ps-body">
                 <p class="ps-name">All set</p>
-                <p class="ps-hint" id="ps-done-text">You'll get Wwwebtech alerts on this computer.</p>
+                <p class="ps-hint" id="ps-done-text">You'll get Home Network Firewall alerts on this computer.</p>
                 <p class="ps-small" id="ps-done-tip" hidden>Tip: keep <b>Continue running background apps when Google Chrome is closed</b> on in Chrome's System settings.
                     <button type="button" class="ps-copy-btn" data-copy="chrome://settings/system">Copy page address</button>
                     <span class="ps-keys" hidden>Copied. Press <kbd data-mod>Ctrl</kbd>+<kbd>T</kbd>, <kbd data-mod>Ctrl</kbd>+<kbd>V</kbd>, <kbd>Enter</kbd>.</span>
@@ -206,7 +206,7 @@
         }) || navigator.standalone === true;
     }
 
-    // ---- Wwwebtech Notifier extension (it lists this site in externally_connectable) -------------
+    // ---- Network Firewall Notifier extension (it lists this site in externally_connectable) -------------
     function pingHelper() {
         return new Promise(function (resolve) {
             try {
@@ -284,15 +284,15 @@
         setState('helper', !wantHelper ? 'hidden' : (!granted ? 'pending' : (needHelper ? 'active' : 'done')));
         setState('done', granted && !needHelper ? 'done' : 'hidden');
 
-        document.getElementById('ps-title').textContent = wantHelper ? 'Set up Wwwebtech alerts' : 'Turn on notifications';
+        document.getElementById('ps-title').textContent = wantHelper ? 'Set up Home Network Firewall alerts' : 'Turn on notifications';
         document.getElementById('ps-sub').textContent = granted && !needHelper
             ? 'This ' + (isMobile() ? 'device' : 'computer') + ' is ready.'
             : (wantHelper
                 ? (granted ? 'One more step for alerts when Chrome is closed.' : 'Two quick steps on this computer.')
-                : 'Get Wwwebtech updates on this device.');
+                : 'Get Home Network Firewall updates on this device.');
         document.getElementById('ps-done-text').textContent = helperFound
-            ? "You'll get Wwwebtech alerts on this computer, even when Chrome is closed."
-            : "You'll get Wwwebtech alerts on this device.";
+            ? "You'll get Home Network Firewall alerts on this computer, even when Chrome is closed."
+            : "You'll get Home Network Firewall alerts on this device.";
         document.getElementById('ps-done-tip').hidden = !helperFound;
         document.getElementById('ps-actions').hidden = granted && !needHelper;
         if (granted && !needHelper) setTimeout(function () { card.hidden = true; }, 12000);

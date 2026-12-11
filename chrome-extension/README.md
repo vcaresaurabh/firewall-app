@@ -1,8 +1,8 @@
-# Wwwebtech Notifier (Chrome extension)
+# Network Firewall Notifier (Chrome extension)
 
 Chrome on Windows, macOS and Linux exits when its last window is closed, and then **no website can receive push
 notifications** until Chrome opens again. This extension asks Chrome for the `background` permission, which keeps
-Chrome running quietly in the background (and starts it with the computer), so the Wwwebtech site's own service
+Chrome running quietly in the background (and starts it with the computer), so the Home Network Firewall site's own service
 worker keeps receiving notifications. Android does not need it.
 
 It does nothing else: no access to pages, history or data. The site only asks it "are you installed?"
@@ -26,8 +26,8 @@ Websites cannot install extensions by themselves; visitors add it from its Chrom
    (for example `https://firewall.example.com/*`), and bump `version`.
 2. Remove the `key` line, then zip the folder contents (manifest.json at the top of the zip).
 3. Upload it in the Chrome Web Store developer dashboard (one-time developer registration fee) and fill in the listing.
-   Single purpose: "Keeps Chrome running in the background so Wwwebtech notifications arrive after Chrome is closed."
-   Justify `background` with that purpose, and `storage` with "remembers which Wwwebtech site to open from the popup".
+   Single purpose: "Keeps Chrome running in the background so Home Network Firewall notifications arrive after Chrome is closed."
+   Justify `background` with that purpose, and `storage` with "remembers which Home Network Firewall site to open from the popup".
 4. After approval, set in the site's `.env`:
    ```
    WEBPUSH_EXTENSION_URL=https://chromewebstore.google.com/detail/<listing-id>

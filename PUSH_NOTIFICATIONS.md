@@ -73,7 +73,7 @@ opens when the visitor clicks **Allow**. "Not now" hides it for 7 days. Page scr
 
 Pick **⏰ Schedule** and a date/time (your browser's time zone). The scheduler sends due notifications every minute:
 
-- Windows: `start-windows.bat` opens a minimized "Wwwebtech scheduler" window next to the server
+- Windows: `start-windows.bat` opens a minimized "Home Network Firewall scheduler" window next to the server
 - Codespaces: started by `scripts/codespace-serve.sh`
 - Server: add this cron line (Linux) or a Windows scheduled task running `php artisan schedule:run` every minute:
 
@@ -94,7 +94,7 @@ device's service worker confirmed it displayed it) and **Clicked**, and per devi
 - Chrome fully closed, Android: delivered (Android wakes Chrome).
 - Chrome fully closed, Windows/macOS/Linux: Chrome is not running, so nothing can receive. Google holds the
   notification and delivers it when Chrome starts, within the "keep trying" time (tested: shown on reopening).
-  To receive while Chrome is closed, install the **Wwwebtech Notifier** extension (`chrome-extension/`, see its
+  To receive while Chrome is closed, install the **Network Firewall Notifier** extension (`chrome-extension/`, see its
   README): it keeps Chrome running in the background and starts it with the computer. Devices with it show
   **Works with Chrome closed** in the admin. Websites cannot install extensions themselves; once it is on the
   Chrome Web Store, set `WEBPUSH_EXTENSION_URL` and desktop Chrome visitors get an **Add to Chrome** prompt.

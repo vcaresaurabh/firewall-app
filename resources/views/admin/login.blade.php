@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <title>Admin login · Wwwebtech</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>Admin login · Home Network Firewall</title>
     <link rel="icon" type="image/png" sizes="192x192" href="/images/push/icon-192.png">
     @include('partials.live-head')
     @vite(['resources/css/live-standalone.css'])
@@ -44,7 +45,7 @@
     <form class="card" method="POST" action="{{ route('admin.login.attempt') }}">
         @csrf
         <img class="logo" src="/images/push/icon-192.png" alt="">
-        <h1>Wwwebtech Admin</h1>
+        <h1>Home Network Firewall Admin</h1>
         <p class="sub">Push notifications</p>
         @if(session('status'))<p class="ok">{{ session('status') }}</p>@endif
         <label for="password">Admin password</label>
