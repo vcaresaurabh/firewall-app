@@ -84,6 +84,8 @@
         </li>
     </ol>
 
+    <p class="ps-err" id="ps-err" role="alert" hidden></p>
+
     <div class="push-card__actions" id="ps-actions">
         <button type="button" class="btn-cyan px-4 py-2 text-sm" id="ps-later">Not now</button>
     </div>
@@ -134,6 +136,8 @@
     .ps-wait[hidden] { display: none !important; }
     .ps-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: ps-spin .8s linear infinite; }
     @keyframes ps-spin { to { transform: rotate(360deg); } }
+    .ps-err { margin-top: 10px; padding: 9px 11px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; background: rgb(255 59 48 / 0.08); border: 1px solid rgb(255 59 48 / 0.22); color: var(--red-text, #C4271C); }
+    .ps-err[hidden] { display: none; }
     .push-card__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
     @media (max-width: 480px) {
         .push-card { right: 16px; left: 16px; bottom: 16px; width: auto; }
@@ -266,6 +270,26 @@
     var helperFound = false;
     var watching = null;
 
+    // Say why turning notifications on did not work: Chrome otherwise fails silently (quiet prompt in the
+    // address bar, blocked site, incognito window, server refused), and the card would just sit there.
+    var BLOCKED_TEXT = 'Chrome is blocking notifications for this site. Click the icon at the left of the address bar, set Notifications to Allow, then reload this page.';
+    function showError(text) {
+        var el = document.getElementById('ps-err');
+        if (!el) return;
+        el.textContent = text || '';
+        el.hidden = !text;
+    }
+    function explain(e) {
+        var p = Notification.permission;
+        var msg = (e && e.message) || '';
+        if (p === 'denied') return BLOCKED_TEXT;
+        if (p !== 'granted') return "Chrome did not ask, or its question was closed. Click the bell icon at the right end of the address bar and choose Allow, or press Allow here again.";
+        if (/HTTP 40[13]|HTTP 419/.test(msg)) return 'Your session on this site ended. Reload the page, then press Allow again.';
+        var http = msg.match(/HTTP \d+/);
+        if (http) return 'Notifications are allowed, but the site could not save this device (' + http[0] + '). Reload the page and try again.';
+        return 'This window cannot receive notifications. Private (incognito) windows never can: open the site in a normal Chrome window. In Brave, turn on "Use Google services for push messaging" in its settings.';
+    }
+
     function step(name) { return card && card.querySelector('[data-step="' + name + '"]'); }
     function setState(name, state) {
         var el = step(name);
@@ -279,6 +303,8 @@
         if (!card) return;
         var granted = Notification.permission === 'granted';
         var needHelper = wantHelper && !helperFound;
+        if (Notification.permission === 'denied') showError(BLOCKED_TEXT);
+        else if (granted) showError('');
 
         setState('notify', granted ? 'done' : 'active');
         setState('helper', !wantHelper ? 'hidden' : (!granted ? 'pending' : (needHelper ? 'active' : 'done')));
@@ -362,7 +388,8 @@
 
     if (card) {
         document.getElementById('ps-allow').addEventListener('click', function () {
-            window.WwwPush.enable().then(render).catch(function (e) { console.warn('[push]', e); render(); });
+            showError('');
+            window.WwwPush.enable().then(render).catch(function (e) { console.warn('[push]', e); render(); showError(explain(e)); });
         });
         document.getElementById('ps-later').addEventListener('click', snooze);
         document.getElementById('ps-x').addEventListener('click', snooze);
@@ -432,9 +459,8 @@
         }
 
         // Shortcut link for new computers: /dashboard?setup=alerts opens the card right away
-        if (/(?:^|[?&])setup=alerts(?:&|$)/.test(location.search)) {
-            if (Notification.permission !== 'denied') { show(0); return; }
-        }
+        // (also when notifications are blocked: the card then says how to unblock them)
+        if (/(?:^|[?&])setup=alerts(?:&|$)/.test(location.search)) { show(0); return; }
 
         var resuming = false;
         try { resuming = sessionStorage.getItem(RESUME_KEY) === '1'; } catch (e) {}
