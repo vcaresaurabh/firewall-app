@@ -15,7 +15,7 @@ class NotifierController extends Controller
 {
     public function download(Request $request)
     {
-        $isAdmin = $request->session()->get('push_admin_ok') === true;
+        $isAdmin = \App\Http\Middleware\PushAdmin::signedIn($request);
         if (config('webpush.extension.offer') !== 'manual' && ! $isAdmin) {
             abort(404);
         }

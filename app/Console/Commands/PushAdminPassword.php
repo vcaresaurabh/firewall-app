@@ -21,19 +21,19 @@ class PushAdminPassword extends Command
     public function handle(): int
     {
         if ($this->option('random')) {
-            $password = Str::password(16, symbols: false);
+            $password = Str::password(20, symbols: false);
             $this->line("Admin password: {$password}");
         } else {
-            $password = (string) $this->secret('New admin password (at least 10 characters)');
-            if (strlen($password) < 10) {
-                $this->error('Use at least 10 characters.');
+            $password = (string) $this->secret('New admin password (at least 12 characters)');
+            if (strlen($password) < 12) {
+                $this->error('Use at least 12 characters.');
 
                 return self::FAILURE;
             }
         }
 
         $this->newLine();
-        $this->line('Add this line to .env (single quotes keep the $ signs intact):');
+        $this->line('Add this line to .env (single quotes keep the $ signs intact). It signs out every admin session:');
         $this->line("ADMIN_PASSWORD_HASH='".Hash::make($password)."'");
 
         return self::SUCCESS;

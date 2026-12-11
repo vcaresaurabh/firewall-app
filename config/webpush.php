@@ -48,7 +48,19 @@ return [
     // Admin panel at /admin/push (hidden with a 404 until ADMIN_PASSWORD_HASH is set; php artisan push:admin-password)
     'admin' => [
         'password_hash' => env('ADMIN_PASSWORD_HASH'),
+        // Two-step login: Base32 secret for an authenticator app (php artisan push:admin-2fa). Empty = off.
+        'totp_secret' => env('ADMIN_TOTP_SECRET'),
         // Seconds without activity before the admin has to log in again
         'idle' => (int) env('ADMIN_IDLE', 1800),
+        // Hours after login when the admin has to log in again, active or not
+        'session_hours' => (int) env('ADMIN_SESSION_HOURS', 8),
+        // Address of the admin pages: /<path>/login, /<path>/push. A hard-to-guess path keeps bots away.
+        'path' => trim((string) env('ADMIN_PATH', 'admin'), '/') ?: 'admin',
+        // Only these IPs / ranges may open the admin (comma-separated, e.g. 203.0.113.5,10.0.0.0/8). Empty = any.
+        'allowed_ips' => array_values(array_filter(array_map('trim', explode(',', (string) env('ADMIN_ALLOWED_IPS', ''))))),
+        // Wrong passwords: per address, then for everyone together (spread-out attacks)
+        'max_attempts_per_ip' => 5,
+        'max_attempts_global' => 30,
+        'lockout_minutes' => 15,
     ],
 ];

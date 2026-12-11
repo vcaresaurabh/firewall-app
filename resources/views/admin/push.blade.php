@@ -561,6 +561,51 @@
         @endif
     </section>
 
+    <section class="card" style="margin-bottom: 18px;">
+        <h2>Security</h2>
+        <p class="hint">How this admin panel is protected. This session ends <span data-ts="{{ $security['session_ends']->toIso8601String() }}">{{ $security['session_ends']->format('H:i') }} UTC</span>, or after {{ (int) (config('webpush.admin.idle') / 60) }} minutes without activity.</p>
+        <div class="table-scroll">
+            <table>
+                <tbody>
+                    <tr><td>Password</td><td><span class="badge badge--ok">On</span></td><td class="muted">Change: <code>php artisan push:admin-password</code> (signs out every session)</td></tr>
+                    <tr><td>Two-step code</td><td>@if($security['two_step'])<span class="badge badge--ok">On</span>@else<span class="badge badge--warn">Off</span>@endif</td><td class="muted">@if($security['two_step'])A 6-digit code from your authenticator app is needed at every sign-in.@else Recommended: <code>php artisan push:admin-2fa</code> and add the key to Google Authenticator.@endif</td></tr>
+                    <tr><td>Wrong-attempt lock</td><td><span class="badge badge--ok">On</span></td><td class="muted">{{ config('webpush.admin.max_attempts_per_ip') }} wrong tries from one address, or {{ config('webpush.admin.max_attempts_global') }} from all addresses, lock sign-in for {{ config('webpush.admin.lockout_minutes') }} minutes.</td></tr>
+                    <tr><td>Admin address</td><td>@if($security['custom_path'])<span class="badge badge--ok">Private</span>@else<span class="badge badge--muted">Default</span>@endif</td><td class="muted">@if($security['custom_path'])Not at the usual /admin address.@else On a live server set <code>ADMIN_PATH</code> to something hard to guess, e.g. <code>admin-x7k2</code>.@endif</td></tr>
+                    <tr><td>Allowed IPs</td><td>@if($security['ip_limited'])<span class="badge badge--ok">Limited</span>@else<span class="badge badge--muted">Any</span>@endif</td><td class="muted">@if($security['ip_limited'])Only {{ implode(', ', config('webpush.admin.allowed_ips')) }}.@else Optional: <code>ADMIN_ALLOWED_IPS</code> limits the admin to your office or VPN addresses.@endif</td></tr>
+                    <tr><td>HTTPS</td><td>@if($security['https'])<span class="badge badge--ok">Yes</span>@else<span class="badge badge--warn">No</span>@endif</td><td class="muted">@if($security['https'])Connection is encrypted.@else Fine on this computer (localhost). A live server must use https, with <code>SESSION_SECURE_COOKIE=true</code>.@endif</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 style="margin-top:18px">Recent sign-ins</h2>
+        <p class="hint">{{ $security['failed_24h'] }} failed attempt(s) in the last 24 hours.</p>
+        @if($security['recent']->isEmpty())
+            <div class="empty">No sign-ins recorded yet.</div>
+        @else
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>When</th><th>Result</th><th>Address</th><th class="hide-sm">Browser</th></tr></thead>
+                    <tbody>
+                    @foreach($security['recent'] as $a)
+                        <tr>
+                            <td class="muted"><span data-ts="{{ $a->created_at?->toIso8601String() }}">{{ $a->created_at?->format('d M, H:i') }}</span></td>
+                            <td>
+                                @if($a->success)
+                                    <span class="badge badge--ok">{{ $a->reason === 'logout' ? 'Signed out' : 'Signed in' }}</span>
+                                @else
+                                    <span class="badge badge--warn">{{ ['wrong_password' => 'Wrong password', 'wrong_code' => 'Wrong code', 'code_reused' => 'Code reused', 'locked' => 'Blocked (locked)'][$a->reason] ?? 'Failed' }}</span>
+                                @endif
+                            </td>
+                            <td class="muted num">{{ $a->ip }}</td>
+                            <td class="hide-sm muted">{{ $a->device() }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+
     <section class="card">
         <h2>Adding a device</h2>
         <p class="hint">Works in Chrome on Android, Windows, macOS, Linux and ChromeOS.</p>

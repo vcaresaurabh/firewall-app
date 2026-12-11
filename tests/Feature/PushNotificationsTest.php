@@ -65,7 +65,10 @@ class PushNotificationsTest extends TestCase
 
     private function admin(): static
     {
-        return $this->withSession(['push_admin_ok' => true, 'push_admin_seen' => time()]);
+        return $this->withSession([
+            'push_admin_ok' => true, 'push_admin_seen' => time(), 'push_admin_since' => time(),
+            'push_admin_fp' => \App\Http\Middleware\PushAdmin::fingerprint(),
+        ]);
     }
 
     // ---- Subscribing -----------------------------------------------------------

@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\PushAdmin;
+use App\Models\AdminLoginAttempt;
 use App\Models\PushMessage;
 use App\Models\PushSubscription;
 use App\Services\PushSender;
+use App\Support\Totp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -22,50 +25,80 @@ class AdminPushController extends Controller
 {
     public function loginForm(Request $request)
     {
-        if (! config('webpush.admin.password_hash')) {
-            abort(404);
-        }
-        if ($request->session()->get('push_admin_ok') === true) {
+        if (PushAdmin::signedIn($request)) {
             return redirect()->route('admin.push');
         }
 
-        return view('admin.login');
+        return view('admin.login', ['twoStep' => filled(config('webpush.admin.totp_secret'))]);
     }
 
     public function login(Request $request)
     {
-        $hash = (string) config('webpush.admin.password_hash');
-        if ($hash === '') {
-            abort(404);
+        $cfg = config('webpush.admin');
+        $minutes = (int) $cfg['lockout_minutes'];
+        $ipKey = 'push-admin-login:'.sha1((string) $request->ip());
+        $allKey = 'push-admin-login:all';
+
+        // Locked: one address tried too often, or too many failures from everywhere together
+        foreach ([[$ipKey, $cfg['max_attempts_per_ip']], [$allKey, $cfg['max_attempts_global']]] as [$key, $max]) {
+            if (RateLimiter::tooManyAttempts($key, (int) $max)) {
+                AdminLoginAttempt::record($request, false, 'locked');
+                $wait = max(1, (int) ceil(RateLimiter::availableIn($key) / 60));
+
+                return back()->withErrors(['password' => "Too many failed attempts. Sign-in is locked for {$wait} minute(s)."]);
+            }
         }
 
-        $key = 'push-admin-login:'.$request->ip();
-        if (RateLimiter::tooManyAttempts($key, 8)) {
-            $wait = (int) ceil(RateLimiter::availableIn($key) / 60);
+        $fail = function (string $reason, string $message) use ($request, $ipKey, $allKey, $minutes) {
+            RateLimiter::hit($ipKey, $minutes * 60);
+            RateLimiter::hit($allKey, $minutes * 60);
+            AdminLoginAttempt::record($request, false, $reason);
+            usleep(random_int(300000, 700000)); // slows guessing, hides timing
 
-            return back()->withErrors(['password' => "Too many attempts. Try again in {$wait} minute(s)."]);
+            return back()->withErrors(['password' => $message]);
+        };
+
+        $request->validate(['password' => ['required', 'string', 'max:200'], 'code' => ['nullable', 'string', 'max:12']]);
+
+        if (! Hash::check((string) $request->input('password'), (string) $cfg['password_hash'])) {
+            return $fail('wrong_password', 'Incorrect password or code.');
         }
 
-        if (! Hash::check((string) $request->input('password'), $hash)) {
-            RateLimiter::hit($key, 900);
-            usleep(400000);
-
-            return back()->withErrors(['password' => 'Incorrect password.']);
+        $secret = (string) ($cfg['totp_secret'] ?? '');
+        if ($secret !== '') {
+            $step = Totp::verify($secret, (string) $request->input('code'));
+            if ($step === null) {
+                return $fail('wrong_code', 'Incorrect password or code.');
+            }
+            // Each code works once, even inside its 30 seconds
+            if (! Cache::add('push-admin-totp-used:'.$step, true, now()->addMinutes(3))) {
+                return $fail('code_reused', 'That code was already used. Wait for the next one.');
+            }
         }
 
-        RateLimiter::clear($key);
-        $request->session()->regenerate();
-        $request->session()->put(['push_admin_ok' => true, 'push_admin_seen' => time()]);
+        RateLimiter::clear($ipKey);
+        $request->session()->regenerate(); // new session id: blocks session fixation
+        $request->session()->put([
+            'push_admin_ok' => true,
+            'push_admin_seen' => time(),
+            'push_admin_since' => time(),
+            'push_admin_fp' => PushAdmin::fingerprint(),
+        ]);
+        AdminLoginAttempt::record($request, true);
 
         return redirect()->route('admin.push');
     }
 
     public function logout(Request $request)
     {
-        $request->session()->forget(['push_admin_ok', 'push_admin_seen']);
+        if (PushAdmin::signedIn($request)) {
+            AdminLoginAttempt::record($request, true, 'logout');
+        }
+        $request->session()->forget(PushAdmin::SESSION_KEYS);
+        $request->session()->invalidate();       // a fresh, empty session
         $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login');
+        return redirect()->route('admin.login')->with('status', 'You are signed out.');
     }
 
     public const TTLS = [3600 => '1 hour', 21600 => '6 hours', 86400 => '1 day', 604800 => '1 week', 2419200 => '4 weeks'];
@@ -94,6 +127,15 @@ class AdminPushController extends Controller
             'ttls' => self::TTLS,
             'schedulerSeen' => $seen ? Carbon::createFromTimestamp($seen) : null,
             'overdue' => PushMessage::where('status', 'scheduled')->where('scheduled_at', '<', now()->subMinutes(2))->count(),
+            'security' => [
+                'two_step' => filled(config('webpush.admin.totp_secret')),
+                'ip_limited' => ! empty(config('webpush.admin.allowed_ips')),
+                'custom_path' => config('webpush.admin.path') !== 'admin',
+                'https' => $request->isSecure(),
+                'session_ends' => now()->setTimestamp((int) $request->session()->get('push_admin_since', time()) + 3600 * max(1, (int) config('webpush.admin.session_hours', 8))),
+                'failed_24h' => AdminLoginAttempt::where('success', false)->where('created_at', '>=', now()->subDay())->count(),
+                'recent' => AdminLoginAttempt::latest('id')->limit(10)->get(),
+            ],
         ]);
     }
 

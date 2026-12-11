@@ -17,19 +17,32 @@ The terminal prints the site link, the admin link (`/admin/push`) and the admin 
 1. `composer require minishlink/web-push` (the sending library)
 2. `php artisan push:vapid`, then paste the `VAPID_*` lines it prints into `.env`
 3. `php artisan push:admin-password`, then paste the `ADMIN_PASSWORD_HASH` line into `.env`
+   (recommended: `php artisan push:admin-2fa` for a two-step code, and `ADMIN_PATH` on a live server)
 4. `php artisan migrate` (creates `push_subscriptions` and `push_messages`)
 5. `php artisan config:clear`
 
 ## Admin panel
 
-`/admin/push`, with its own password (separate from the vault gate). It returns 404 until `ADMIN_PASSWORD_HASH` is set.
+`/admin/push` (or `/<ADMIN_PATH>/push`). Returns 404 until `ADMIN_PASSWORD_HASH` is set.
 
 - Counts of devices: all, phones, computers, and those opened from a Chrome shortcut / installed app
 - Send form with title, message, page to open, and target: all, phones, computers, Chrome shortcut, or one device
 - Live preview, device list with **Test** and **Remove**, and a history of sent notifications
 
-The site must be served over HTTPS (localhost also works for testing).
-Do not change the VAPID keys later: every existing subscription stops working.
+### Admin security
+
+| Protection | Setting |
+|---|---|
+| Password (bcrypt), min. 12 characters | `php artisan push:admin-password` → `ADMIN_PASSWORD_HASH` |
+| Two-step code from an authenticator app (each code works once) | `php artisan push:admin-2fa` → `ADMIN_TOTP_SECRET`; check with `--verify=123456` |
+| Lock after 5 wrong tries from one address, or 30 from all addresses, for 15 minutes | built in |
+| Session ends after 30 min without activity and 8 h after sign-in (live-number polling does not count as activity) | `ADMIN_IDLE`, `ADMIN_SESSION_HOURS` |
+| Changing the password or the 2FA secret signs out every session; logout destroys the session | built in |
+| Sign-in log (success, wrong password, wrong code, reused code, locked, sign-out) with IP and browser, kept 90 days | Security section of the admin |
+| Hard-to-guess admin address | `ADMIN_PATH=admin-x7k2` → `/admin-x7k2/push` |
+| Only your IPs / ranges may open it (others get 404) | `ADMIN_ALLOWED_IPS=203.0.113.5,10.0.0.0/8` |
+| No framing, no caching, no indexing, strict referrer, nosniff | built in (headers) |
+| Session cookie over https only (live servers) | `SESSION_SECURE_COOKIE=true` |
 
 ## How it works
 

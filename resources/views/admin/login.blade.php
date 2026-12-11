@@ -35,6 +35,9 @@
             background: linear-gradient(180deg, var(--accent-fill), var(--accent-fill-2));
         }
         .error { margin-top: 12px; font-size: 13px; color: var(--red-text, #D70015); text-align: center; }
+        .ok { margin: -8px 0 16px; font-size: 13px; color: var(--green-text, #1E9E4A); text-align: center; }
+        .note { margin-top: 14px; font-size: 12px; color: var(--ink2); text-align: center; line-height: 1.45; }
+        #code { letter-spacing: .2em; font-variant-numeric: tabular-nums; }
     </style>
 </head>
 <body>
@@ -43,10 +46,16 @@
         <img class="logo" src="/images/push/icon-192.png" alt="">
         <h1>Wwwebtech Admin</h1>
         <p class="sub">Push notifications</p>
+        @if(session('status'))<p class="ok">{{ session('status') }}</p>@endif
         <label for="password">Admin password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+        <input id="password" name="password" type="password" autocomplete="current-password" required autofocus maxlength="200">
+        @if($twoStep)
+            <label for="code" style="margin-top:14px">Code from your authenticator app</label>
+            <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" placeholder="123 456" required>
+        @endif
         @error('password')<p class="error">{{ $message }}</p>@enderror
         <button type="submit">Log in</button>
+        <p class="note">Protected: wrong attempts lock sign-in for 15 minutes, and every sign-in is logged.</p>
     </form>
 </body>
 </html>

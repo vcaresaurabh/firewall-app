@@ -20,11 +20,14 @@ Route::post('/push/resubscribe', [PushController::class, 'resubscribe'])->middle
 // The service worker reports "shown" / "clicked" per device (no CSRF token or gate there either)
 Route::post('/push/receipt', [PushController::class, 'receipt'])->middleware('throttle:120,1')->name('push.receipt');
 
-// Push admin panel: its own password (ADMIN_PASSWORD_HASH), not the vault gate
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/login', [AdminPushController::class, 'loginForm'])->name('login');
-    Route::post('/login', [AdminPushController::class, 'login'])->middleware('throttle:20,1')->name('login.attempt');
-    Route::post('/logout', [AdminPushController::class, 'logout'])->name('logout');
+// Push admin panel: its own password (ADMIN_PASSWORD_HASH, optional two-step code), not the vault gate.
+// Address /<ADMIN_PATH>/..., default /admin. See App\Http\Middleware\PushAdmin for the protections.
+Route::prefix(config('webpush.admin.path'))->name('admin.')->group(function () {
+    Route::middleware([PushAdmin::class.':guest'])->group(function () {
+        Route::get('/login', [AdminPushController::class, 'loginForm'])->name('login');
+        Route::post('/login', [AdminPushController::class, 'login'])->middleware('throttle:20,1')->name('login.attempt');
+        Route::post('/logout', [AdminPushController::class, 'logout'])->name('logout');
+    });
 
     Route::middleware([PushAdmin::class, 'throttle:120,1'])->group(function () {
         Route::get('/push', [AdminPushController::class, 'index'])->name('push');
