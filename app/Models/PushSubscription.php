@@ -21,6 +21,7 @@ class PushSubscription extends Model
         'os',
         'browser',
         'installed',
+        'background',
         'last_seen_at',
         'last_sent_at',
         'last_delivered_at',
@@ -28,6 +29,7 @@ class PushSubscription extends Model
 
     protected $casts = [
         'installed' => 'boolean',
+        'background' => 'boolean',
         'last_seen_at' => 'datetime',
         'last_sent_at' => 'datetime',
         'last_delivered_at' => 'datetime',
@@ -53,6 +55,7 @@ class PushSubscription extends Model
         return match (true) {
             $target === 'mobile', $target === 'desktop' => $query->where('platform', $target),
             $target === 'installed' => $query->where('installed', true),
+            $target === 'background' => $query->where('background', true),
             str_starts_with($target, 'device:') => $query->whereKey((int) substr($target, 7)),
             default => $query,
         };

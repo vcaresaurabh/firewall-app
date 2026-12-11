@@ -23,6 +23,23 @@
     </div>
 </div>
 
+{{-- Desktop Chrome only: the companion extension keeps notifications coming after Chrome is closed --}}
+@if(config('webpush.extension.url'))
+<div id="push-helper-card" class="push-card glass-card" role="dialog" aria-live="polite" aria-labelledby="push-helper-title" hidden>
+    <div class="push-card__icon lv-tile lv-tone-accent">
+        <x-live-icon name="bell" size="22" stroke="2" />
+    </div>
+    <div class="push-card__text">
+        <p id="push-helper-title" class="push-card__title">Get alerts even when Chrome is closed</p>
+        <p class="push-card__sub">Add the free Wwwebtech Notifier to Chrome. It keeps Chrome ready in the background, like a messaging app.</p>
+    </div>
+    <div class="push-card__actions">
+        <a class="btn-solid-cyan px-4 py-2 text-sm" id="push-helper-add" href="{{ config('webpush.extension.url') }}" target="_blank" rel="noopener">Add to Chrome</a>
+        <button type="button" class="btn-cyan px-4 py-2 text-sm" id="push-helper-later">Not now</button>
+    </div>
+</div>
+@endif
+
 <style>
     .push-card {
         position: fixed; z-index: 9990; right: 20px; bottom: 20px; width: min(420px, calc(100vw - 32px));
@@ -50,6 +67,9 @@
     var UNSUBSCRIBE_URL = @json(route('push.unsubscribe'));
     var SNOOZE_KEY = 'www-push-snooze-until';
     var SNOOZE_DAYS = 7;
+    var EXT_ID = @json(config('webpush.extension.id'));
+    var EXT_URL = @json(config('webpush.extension.url'));
+    var HELPER_SNOOZE_KEY = 'www-push-helper-snooze-until';
 
     var supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
     var card = document.getElementById('push-card');
@@ -89,12 +109,32 @@
         });
     }
 
+    // Is the Wwwebtech Notifier extension installed? (It lists this site in externally_connectable.)
+    var helperCheck = null;
+    function helperInstalled() {
+        if (helperCheck) return helperCheck;
+        helperCheck = new Promise(function (resolve) {
+            try {
+                if (!EXT_ID || !window.chrome || !chrome.runtime || !chrome.runtime.sendMessage) return resolve(false);
+                var done = false, finish = function (v) { if (!done) { done = true; resolve(v); } };
+                chrome.runtime.sendMessage(EXT_ID, { type: 'wwwebtech-ping' }, function (r) {
+                    void chrome.runtime.lastError; // "Could not establish connection" when it is not installed
+                    finish(!!(r && r.ok));
+                });
+                setTimeout(function () { finish(false); }, 1500);
+            } catch (e) { resolve(false); }
+        });
+        return helperCheck;
+    }
+
     function save(sub) {
         var json = sub.toJSON();
         var enc = (PushManager.supportedContentEncodings || ['aes128gcm'])[0];
-        return post(SUBSCRIBE_URL, {
-            endpoint: json.endpoint, keys: json.keys, contentEncoding: enc,
-            mobile: isMobile(), installed: isInstalled()
+        return helperInstalled().then(function (helper) {
+            return post(SUBSCRIBE_URL, {
+                endpoint: json.endpoint, keys: json.keys, contentEncoding: enc,
+                mobile: isMobile(), installed: isInstalled(), background: helper
+            });
         });
     }
 
@@ -138,6 +178,24 @@
 
     function hideCard() { if (card) card.hidden = true; }
 
+    // Desktop Chrome stops receiving when fully closed; offer the companion extension once notifications are on
+    function offerHelper(helper) {
+        var hc = document.getElementById('push-helper-card');
+        var isChrome = !!(navigator.userAgentData && navigator.userAgentData.brands &&
+            navigator.userAgentData.brands.some(function (b) { return b.brand === 'Google Chrome'; }));
+        if (!hc || helper || !EXT_URL || isMobile() || !isChrome) return;
+        var until = 0;
+        try { until = parseInt(localStorage.getItem(HELPER_SNOOZE_KEY) || '0', 10); } catch (e) {}
+        if (Date.now() < until) return;
+        var later = function () {
+            try { localStorage.setItem(HELPER_SNOOZE_KEY, String(Date.now() + 14 * 864e5)); } catch (e) {}
+            hc.hidden = true;
+        };
+        document.getElementById('push-helper-later').addEventListener('click', later);
+        document.getElementById('push-helper-add').addEventListener('click', function () { setTimeout(function () { hc.hidden = true; }, 300); });
+        setTimeout(function () { hc.hidden = false; }, 6000);
+    }
+
     window.WwwPush = {
         supported: supported,
         permission: function () { return supported ? Notification.permission : 'unsupported'; },
@@ -146,7 +204,10 @@
             return Notification.requestPermission().then(function (p) {
                 hideCard();
                 if (p !== 'granted') throw new Error('Notifications were not allowed.');
-                return subscribe();
+                return subscribe().then(function (sub) {
+                    helperInstalled().then(offerHelper);
+                    return sub;
+                });
             });
         },
         disable: function () {
@@ -163,11 +224,15 @@
 
     // Already allowed: keep the server copy fresh once per browser session
     if (Notification.permission === 'granted') {
-        // Separate key per window type, so opening the Chrome shortcut also reports "installed"
-        var syncKey = 'www-push-synced-' + (isInstalled() ? 'app' : 'tab');
-        if (!sessionStorage.getItem(syncKey)) {
-            subscribe().then(function () { sessionStorage.setItem(syncKey, '1'); }).catch(function (e) { console.warn('[push]', e); });
-        }
+        helperInstalled().then(function (helper) {
+            // Separate key per window type and extension state, so opening the Chrome shortcut, or
+            // adding/removing the Notifier extension, is reported again
+            var syncKey = 'www-push-synced-' + (isInstalled() ? 'app' : 'tab') + (helper ? '-bg' : '');
+            if (!sessionStorage.getItem(syncKey)) {
+                subscribe().then(function () { sessionStorage.setItem(syncKey, '1'); }).catch(function (e) { console.warn('[push]', e); });
+            }
+            offerHelper(helper);
+        });
         return;
     }
     if (Notification.permission === 'denied' || !card) return;

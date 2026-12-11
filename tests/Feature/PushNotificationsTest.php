@@ -95,6 +95,19 @@ class PushNotificationsTest extends TestCase
         $this->assertTrue(PushSubscription::sole()->installed);
     }
 
+    public function test_notifier_extension_flag_follows_the_browser(): void
+    {
+        $payload = ['endpoint' => 'https://fcm.googleapis.com/fcm/send/pc', 'keys' => ['p256dh' => 'a', 'auth' => 'b']];
+        $this->postJson('/push/subscribe', $payload + ['background' => true])->assertCreated();
+        $this->assertTrue(PushSubscription::sole()->background);
+
+        // Extension removed: the next visit clears it
+        $this->postJson('/push/subscribe', $payload + ['background' => false])->assertOk();
+        $this->assertFalse(PushSubscription::sole()->background);
+
+        $this->admin()->get('/admin/push')->assertOk()->assertSee('Wwwebtech Notifier');
+    }
+
     public function test_subscription_rejects_non_https_endpoints(): void
     {
         $this->postJson('/push/subscribe', [

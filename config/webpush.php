@@ -30,6 +30,15 @@ return [
     'icon' => '/images/push/icon-192.png',
     'badge' => '/images/push/badge-72.png',
 
+    // Companion Chrome extension (chrome-extension/): keeps desktop Chrome running in the background so
+    // notifications arrive after Chrome is closed. id: the extension's ID (the unpacked one is fixed by the
+    // "key" in its manifest; a Chrome Web Store listing gets its own ID). url: its Chrome Web Store page;
+    // until that is set, visitors are not asked to install it.
+    'extension' => [
+        'id' => env('WEBPUSH_EXTENSION_ID', 'jfacgckapjcfagoecepbpkcmeknphpdh'),
+        'url' => env('WEBPUSH_EXTENSION_URL'),
+    ],
+
     // Admin panel at /admin/push (hidden with a 404 until ADMIN_PASSWORD_HASH is set; php artisan push:admin-password)
     'admin' => [
         'password_hash' => env('ADMIN_PASSWORD_HASH'),

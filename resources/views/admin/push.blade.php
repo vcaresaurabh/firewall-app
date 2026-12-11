@@ -534,6 +534,7 @@
                                     <div>
                                         <b>{{ $d->browser ?? 'Chrome' }} on {{ $d->os ?? 'Unknown' }}</b>
                                         @if($d->installed) <span class="badge">Shortcut</span>@endif
+                                        @if($d->background) <span class="badge badge--ok" title="Wwwebtech Notifier extension found: keeps receiving after Chrome is closed">Works with Chrome closed</span>@elseif($d->platform === 'mobile') <span class="badge badge--ok" title="Android delivers even when Chrome is closed">Works with Chrome closed</span>@endif
                                         <small>#{{ $d->id }} · {{ $d->platform === 'mobile' ? 'Phone' : 'Computer' }}</small>
                                     </div>
                                 </div>
@@ -568,7 +569,19 @@
             <li>Click <b>Allow</b> on the "Turn on notifications" card, then <b>Allow</b> in Chrome's prompt.</li>
             <li>For a shortcut: Chrome menu <b>⋮</b> → <b>Add to Home screen</b> (phone) or <b>Cast, save and share → Install page as app</b> (computer), then open the site from it once.</li>
             <li>The device appears in the list above. Use <b>Test</b> to check it.</li>
-            <li>With the site closed, notifications still arrive. With Chrome fully closed: Android still gets them; on Windows and Mac they arrive when Chrome runs in the background (Chrome setting <b>Continue running background apps when Google Chrome is closed</b>), otherwise as soon as Chrome opens again, within the "keep trying" time.</li>
+            <li>With the site closed, notifications still arrive. With Chrome fully closed, <b>Android</b> still gets them. <b>Windows and Mac</b> need the <b>Wwwebtech Notifier</b> extension (below); without it they arrive as soon as Chrome opens again, within the "keep trying" time.</li>
+        </ol>
+        <h2 style="margin-top:18px">Notifications with Chrome closed (computers)</h2>
+        <p class="hint">Chrome on a computer exits when its last window closes, and then no website can receive notifications. The <b>Wwwebtech Notifier</b> extension keeps Chrome running quietly in the background and starts it with the computer. Devices that have it show <span class="badge badge--ok">Works with Chrome closed</span>.</p>
+        <ol class="steps">
+            @if(config('webpush.extension.url'))
+                <li>Visitors on desktop Chrome are offered it automatically after they allow notifications (“Add to Chrome”). Store page: <a href="{{ config('webpush.extension.url') }}" target="_blank" rel="noopener">{{ config('webpush.extension.url') }}</a></li>
+            @else
+                <li>Not on the Chrome Web Store yet, so visitors are not offered it. Publish the <code>chrome-extension</code> folder there (see <code>chrome-extension/README.md</code>), then set <code>WEBPUSH_EXTENSION_URL</code> (and <code>WEBPUSH_EXTENSION_ID</code>) in <code>.env</code>.</li>
+            @endif
+            <li>On your own computers: open <b>chrome://extensions</b>, turn on <b>Developer mode</b>, click <b>Load unpacked</b> and pick the project's <code>chrome-extension</code> folder.</li>
+            <li>In <b>chrome://settings/system</b>, keep <b>Continue running background apps when Google Chrome is closed</b> on.</li>
+            <li>Open the site once in that Chrome, so the device shows the badge.</li>
         </ol>
     </section>
 </div>

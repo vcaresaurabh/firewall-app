@@ -21,6 +21,7 @@ class PushController extends Controller
             'contentEncoding' => ['nullable', 'string', 'in:aes128gcm,aesgcm'],
             'mobile' => ['nullable', 'boolean'],
             'installed' => ['nullable', 'boolean'],
+            'background' => ['nullable', 'boolean'],
         ]);
 
         $ua = (string) $request->userAgent();
@@ -44,6 +45,8 @@ class PushController extends Controller
                 'browser' => $agent['browser'],
                 // The browser tab and the Chrome shortcut share one subscription: once opened as a shortcut, keep the mark
                 'installed' => ($existing?->installed ?? false) || $request->boolean('installed'),
+                // Reported on every visit, so removing the extension clears it again
+                'background' => $request->has('background') ? $request->boolean('background') : ($existing?->background ?? false),
                 'last_seen_at' => now(),
             ]
         );

@@ -77,11 +77,15 @@ device's service worker confirmed it displayed it) and **Clicked**, and per devi
 
 ## When the browser is closed
 
-- Site closed (no tab open): always delivered; Chrome wakes the service worker by itself.
+- Site closed (no tab open): delivered; Chrome wakes the service worker by itself. (Tested.)
 - Chrome fully closed, Android: delivered (Android wakes Chrome).
-- Chrome fully closed, Windows/macOS: delivered while Chrome keeps running in the background (Chrome setting
-  *Continue running background apps when Google Chrome is closed*, on by default on Windows). If Chrome is not running
-  at all, Google holds the notification and delivers it when Chrome starts, within the "keep trying" time (TTL).
+- Chrome fully closed, Windows/macOS/Linux: Chrome is not running, so nothing can receive. Google holds the
+  notification and delivers it when Chrome starts, within the "keep trying" time (tested: shown on reopening).
+  To receive while Chrome is closed, install the **Wwwebtech Notifier** extension (`chrome-extension/`, see its
+  README): it keeps Chrome running in the background and starts it with the computer. Devices with it show
+  **Works with Chrome closed** in the admin. Websites cannot install extensions themselves; once it is on the
+  Chrome Web Store, set `WEBPUSH_EXTENSION_URL` and desktop Chrome visitors get an **Add to Chrome** prompt.
+- Microsoft Edge on Windows keeps running in the background by default and receives with its windows closed.
 
 ## Sending
 

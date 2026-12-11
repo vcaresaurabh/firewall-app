@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Wwwebtech Notifier",
+  "short_name": "Wwwebtech",
+  "version": "1.0.0",
+  "description": "Get Wwwebtech notifications even after you close Chrome. Keeps Chrome ready in the background, like a messaging app.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuhX6uCIZPpoA6+KnKL2bQ8B6tdoUnwWH5Bc2AMpLfGhn+f0IPzx/5R6rnpuWJLF/tHKty4SdV+EkQ3M2YZTSzeV8mNF+ua+fTewzPWaXjwCTfuS96nPQILIzv6KX+xb/pn00yJdQn89PLbDZbsnpXtjoKb/jQUPLKqTlQzL4h/XIUGH527EesgYLifa5GYiq5xe6CGZvxpUuNvaBH8Znt/0jEi1zb9YP0GyrI5XMzc9rVlsZVoHy0uRrpcaLCNR6r+cXdEFSfIZEWj4vQRJMUurYKxpj7gY5uZug2D/x2fLU9D9UUNzGNlBo5gLguK1LaIthGQTXv/cge2VaYRx1bwIDAQAB",
+  "permissions": [
+    "background",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Wwwebtech Notifier",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "externally_connectable": {
+    "matches": [
+      "http://localhost/*",
+      "http://127.0.0.1/*",
+      "https://*.app.github.dev/*",
+      "https://*.wwwebtech.in/*"
+    ]
+  }
+}

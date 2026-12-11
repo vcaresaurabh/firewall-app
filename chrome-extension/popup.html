@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wwwebtech Notifier</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { width: 340px; font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; color: #1d1d1f; background: #f5f5f7; }
+        body.page { width: auto; min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; }
+        .card { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        body.page .card { max-width: 460px; padding: 28px; box-shadow: 0 20px 60px rgba(0, 30, 90, .10); }
+        .head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+        .head img { width: 40px; height: 40px; border-radius: 11px; }
+        h1 { font-size: 16px; font-weight: 700; }
+        .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #1e9e4a; }
+        .status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #1e9e4a; }
+        p { color: #555; margin-bottom: 10px; font-size: 13.5px; }
+        ol { margin: 0 0 12px 18px; color: #555; font-size: 13.5px; }
+        b { color: #1d1d1f; }
+        .btns { display: grid; gap: 8px; margin-top: 12px; }
+        button { height: 38px; border: 0; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; background: #eef0f4; color: #1d1d1f; }
+        button.primary { background: linear-gradient(180deg, #1a86f2, #0071e3); color: #fff; }
+        .muted { font-size: 12px; color: #888; margin-top: 10px; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="head">
+        <img src="icons/icon-128.png" alt="">
+        <div>
+            <h1>Wwwebtech Notifier</h1>
+            <span class="status">Active</span>
+        </div>
+    </div>
+    <p id="welcome" hidden><b>Installed.</b> Wwwebtech notifications will now reach you even after you close Chrome, as long as your computer is on and online.</p>
+    <p>This keeps Chrome ready in the background (like a messaging app), so Wwwebtech notifications arrive after you close Chrome.</p>
+    <p><b>One-time check:</b> in Chrome settings, make sure <b>“Continue running background apps when Google Chrome is closed”</b> is turned on.</p>
+    <div class="btns">
+        <button class="primary" id="settings">Open that Chrome setting</button>
+        <button id="site" hidden>Open Wwwebtech</button>
+    </div>
+    <p class="muted">You can remove this extension at any time from Chrome's Extensions page.</p>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>
