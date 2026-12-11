@@ -62,3 +62,14 @@ To send from application code, call the command (`Artisan::call('push:send', [..
 
 DevTools → Application → Service workers shows `/sw.js`; the **Push** button there fires a test notification.
 On Android, the site must be opened over HTTPS in Chrome. Notifications use the system's notification settings.
+
+## Troubleshooting
+
+- **Admin shows "cURL error 60: SSL certificate problem"** (common on Windows with a plain PHP zip): PHP has no CA bundle,
+  so it cannot open a secure connection to Google's push service. Put a `cacert.pem` (Mozilla bundle, e.g. from
+  `composer/ca-bundle`) next to PHP and set both `curl.cainfo` and `openssl.cafile` to its full path in `php.ini`,
+  then restart the server.
+- **Browser allowed notifications but no device appears in the admin**: open DevTools → Console on the site and look for
+  `[push]` warnings. The page now reports a failed save (for example HTTP 419) instead of failing silently.
+- **Notifications are sent but nothing pops up on Windows**: check Windows Settings → System → Notifications (Chrome
+  must be allowed, and Do not disturb / Focus off).

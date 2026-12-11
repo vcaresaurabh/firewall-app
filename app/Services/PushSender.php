@@ -85,7 +85,8 @@ class PushSender
                 } else {
                     $result['failed']++;
                     if (count($result['errors']) < 5) {
-                        $result['errors'][] = $report->getReason();
+                        // Keep the push service host, hide the device's private endpoint path
+                        $result['errors'][] = preg_replace('#(https?://[^/\s]+)/\S+#', '$1/…', (string) $report->getReason());
                     }
                 }
             }

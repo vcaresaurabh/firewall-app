@@ -67,12 +67,25 @@
         return out;
     }
 
+    // Laravel refreshes the XSRF-TOKEN cookie on every response, so it stays valid even when the
+    // session token changed after this page loaded (for example an admin login in another tab).
+    function xsrfCookie() {
+        var m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : '';
+    }
+
     function post(url, body) {
+        var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+        var xsrf = xsrfCookie();
+        if (xsrf) headers['X-XSRF-TOKEN'] = xsrf; else headers['X-CSRF-TOKEN'] = csrf();
         return fetch(url, {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf() },
+            headers: headers,
             body: JSON.stringify(body)
+        }).then(function (r) {
+            if (!r.ok) throw new Error('Push subscription was not saved (HTTP ' + r.status + ').');
+            return r;
         });
     }
 
@@ -97,7 +110,12 @@
         }) || navigator.standalone === true;
     }
 
-    var registration = supported ? navigator.serviceWorker.register('/sw.js', { scope: '/' }) : Promise.reject('unsupported');
+    // pushManager.subscribe() needs an ACTIVE worker; on a first visit register() resolves while the
+    // worker is still installing, so wait for navigator.serviceWorker.ready.
+    var registration = supported
+        ? navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function () { return navigator.serviceWorker.ready; })
+        : Promise.reject(new Error('unsupported'));
+    registration.catch(function () {});
 
     function subscribe() {
         return registration.then(function (reg) {
@@ -148,7 +166,7 @@
         // Separate key per window type, so opening the Chrome shortcut also reports "installed"
         var syncKey = 'www-push-synced-' + (isInstalled() ? 'app' : 'tab');
         if (!sessionStorage.getItem(syncKey)) {
-            subscribe().then(function () { sessionStorage.setItem(syncKey, '1'); }).catch(function () {});
+            subscribe().then(function () { sessionStorage.setItem(syncKey, '1'); }).catch(function (e) { console.warn('[push]', e); });
         }
         return;
     }
@@ -159,7 +177,7 @@
     if (Date.now() < snooze) return;
 
     document.getElementById('push-allow').addEventListener('click', function () {
-        window.WwwPush.enable().catch(function () {});
+        window.WwwPush.enable().catch(function (e) { console.warn('[push]', e); });
     });
     document.getElementById('push-later').addEventListener('click', function () {
         try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_DAYS * 864e5)); } catch (e) {}

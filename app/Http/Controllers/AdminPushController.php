@@ -137,6 +137,11 @@ class AdminPushController extends Controller
             $msg .= " {$r['failed']} failed: ".implode('; ', $r['errors']);
         }
 
+        // Nothing delivered: show it as a warning, not a success
+        if ($r['sent'] === 0) {
+            return back()->withInput()->withErrors(['send' => $msg]);
+        }
+
         return back()->with('status', $msg);
     }
 }
