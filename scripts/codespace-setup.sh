@@ -15,8 +15,16 @@ set_env() { # set_env KEY VALUE  (replaces or appends a line in .env)
 env_value() { grep "^$1=" .env | head -1 | cut -d= -f2- || true; }
 
 echo "== PHP extensions for web push"
-if ! php -m | grep -qi '^gmp$'; then
-    (sudo apt-get update -qq && sudo apt-get install -y -qq libgmp-dev && sudo docker-php-ext-install gmp bcmath) || echo "(gmp not installed; sending still works, just slower)"
+if ! php -m | grep -qi '^gmp$' || ! php -m | grep -qi '^bcmath$'; then
+    # Only the Debian sources: a broken third-party list (e.g. Yarn's expired key) must not stop apt
+    apt_parts="$(mktemp -d)"
+    cp /etc/apt/sources.list.d/debian.sources "$apt_parts/" 2>/dev/null || true
+    # sudo drops PHP_INI_DIR, which docker-php-ext-enable needs to write the .ini files
+    (sudo apt-get update -qq -o Dir::Etc::sourceparts="$apt_parts" \
+        && sudo apt-get install -y -qq libgmp-dev \
+        && sudo env PHP_INI_DIR="${PHP_INI_DIR:-/usr/local/etc/php}" XDEBUG_MODE=off docker-php-ext-install gmp bcmath) \
+        || echo "(gmp/bcmath not installed; sending still works, just slower)"
+    rm -rf "$apt_parts"
 fi
 
 echo "== Composer packages"

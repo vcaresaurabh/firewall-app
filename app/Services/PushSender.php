@@ -42,7 +42,9 @@ class PushSender
                 'publicKey' => config('webpush.public_key'),
                 'privateKey' => config('webpush.private_key'),
             ],
-        ], ['TTL' => config('webpush.ttl'), 'urgency' => 'normal']);
+        ], ['TTL' => config('webpush.ttl'), 'urgency' => 'normal'], logger: app('log'));
+        // With a logger the library logs its notices (such as "install GMP or BCMath")
+        // instead of calling trigger_error(), which Laravel turns into a 500 error.
         $webPush->setReuseVAPIDHeaders(true);
 
         $payload = json_encode([
