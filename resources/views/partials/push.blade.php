@@ -273,9 +273,11 @@
         setState('done', granted && !needHelper ? 'done' : 'hidden');
 
         document.getElementById('ps-title').textContent = wantHelper ? 'Set up Wwwebtech alerts' : 'Turn on notifications';
-        document.getElementById('ps-sub').textContent = wantHelper
-            ? (granted ? 'One more step for alerts when Chrome is closed.' : 'Two quick steps on this computer.')
-            : 'Get Wwwebtech updates on this device.';
+        document.getElementById('ps-sub').textContent = granted && !needHelper
+            ? 'This ' + (isMobile() ? 'device' : 'computer') + ' is ready.'
+            : (wantHelper
+                ? (granted ? 'One more step for alerts when Chrome is closed.' : 'Two quick steps on this computer.')
+                : 'Get Wwwebtech updates on this device.');
         document.getElementById('ps-done-text').textContent = helperFound
             ? "You'll get Wwwebtech alerts on this computer, even when Chrome is closed."
             : "You'll get Wwwebtech alerts on this device.";
