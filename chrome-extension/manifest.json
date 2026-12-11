@@ -31,7 +31,8 @@
       "http://localhost/*",
       "http://127.0.0.1/*",
       "https://*.app.github.dev/*",
-      "https://*.wwwebtech.in/*"
+      "https://*.wwwebtech.in/*",
+      "https://*.networkfirewallprotect.com/*"
     ]
   }
 }
