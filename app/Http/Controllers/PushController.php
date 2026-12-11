@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PushDelivery;
 use App\Models\PushSubscription;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -74,6 +75,41 @@ class PushController extends Controller
             'public_key' => $data['sub']['keys']['p256dh'],
             'auth_token' => $data['sub']['keys']['auth'],
         ]);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /**
+     * The service worker reports that a notification was shown ("delivered") or clicked on this device.
+     * It sends its own subscription endpoint, a secret only that browser and this server know, so
+     * receipts cannot be faked for other devices. No CSRF token is available there (see bootstrap/app.php).
+     */
+    public function receipt(Request $request)
+    {
+        $data = $request->validate([
+            'm' => ['required', 'integer'],
+            'e' => ['required', 'string', 'max:2048'],
+            't' => ['required', 'in:delivered,clicked'],
+        ]);
+
+        $sub = PushSubscription::where('endpoint_hash', PushSubscription::hashEndpoint($data['e']))->first();
+        if (! $sub) {
+            return response()->json(['ok' => false], 404);
+        }
+
+        $delivery = PushDelivery::where('push_message_id', $data['m'])->where('push_subscription_id', $sub->id)->first();
+        if (! $delivery) {
+            return response()->json(['ok' => false], 404);
+        }
+
+        $now = now();
+        if ($data['t'] === 'clicked') {
+            $delivery->clicked_at ??= $now;
+        }
+        // A click also proves it was shown
+        $delivery->delivered_at ??= $now;
+        $delivery->save();
+        $sub->forceFill(['last_delivered_at' => $now, 'last_seen_at' => $sub->last_seen_at ?? $now])->save();
 
         return response()->json(['ok' => true]);
     }

@@ -54,6 +54,9 @@ if errorlevel 1 goto failed
 echo Starting the server on port %PORT% ... Chrome opens in a few seconds.
 echo Keep this window open. Press Ctrl+C to stop.
 echo.
+rem Scheduled push notifications: the scheduler checks every minute in its own minimized window
+tasklist /v /fi "imagename eq cmd.exe" | findstr /C:"Wwwebtech scheduler" >nul
+if errorlevel 1 start "Wwwebtech scheduler" /min cmd /k php artisan schedule:work
 start "" cmd /c "timeout /t 4 /nobreak >nul & start "" http://localhost:%PORT%/dashboard"
 php artisan serve --host=127.0.0.1 --port=%PORT%
 echo.

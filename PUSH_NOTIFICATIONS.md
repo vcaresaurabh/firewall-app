@@ -46,6 +46,43 @@ The card appears 4 seconds after a page loads (never over the location prompt). 
 opens when the visitor clicks **Allow**. "Not now" hides it for 7 days. Page scripts can also call
 `WwwPush.enable()` or `WwwPush.disable()` from their own buttons.
 
+## What a notification can contain
+
+| Option | Where it shows |
+|---|---|
+| Title and message (plain text, emoji, 𝗯𝗼𝗹𝗱 letters from the **𝗕 Bold** button) | Everywhere. Notifications cannot show real colours or HTML. |
+| Image (upload or https URL, best 2:1, under 2 MB) | Large picture on Android and Windows |
+| Up to 2 buttons, each with its own link | Chrome on Windows, Android, ChromeOS |
+| Rich message: **bold**, *italic*, ==highlight==, `[red]colour[/red]`, links, headings, lists | A page (`/m/<id>`) that opens when the notification is clicked |
+| Keep on screen until clicked, silent, priority, how long to keep trying offline devices, replace-by-tag | More options |
+
+## Scheduling
+
+Pick **⏰ Schedule** and a date/time (your browser's time zone). The scheduler sends due notifications every minute:
+
+- Windows: `start-windows.bat` opens a minimized "Wwwebtech scheduler" window next to the server
+- Codespaces: started by `scripts/codespace-serve.sh`
+- Server: add this cron line (Linux) or a Windows scheduled task running `php artisan schedule:run` every minute:
+
+  ```
+  * * * * * cd /path/to/firewall-app && php artisan schedule:run >> /dev/null 2>&1
+  ```
+
+The admin page shows whether the scheduler is running and warns about overdue notifications (which you can also **Send now**).
+
+## Delivery tracking
+
+Each device gets a delivery record. The admin shows, per notification, **Sent** (Google accepted it), **Shown** (the
+device's service worker confirmed it displayed it) and **Clicked**, and per device the **Last received** time.
+
+## When the browser is closed
+
+- Site closed (no tab open): always delivered; Chrome wakes the service worker by itself.
+- Chrome fully closed, Android: delivered (Android wakes Chrome).
+- Chrome fully closed, Windows/macOS: delivered while Chrome keeps running in the background (Chrome setting
+  *Continue running background apps when Google Chrome is closed*, on by default on Windows). If Chrome is not running
+  at all, Google holds the notification and delivers it when Chrome starts, within the "keep trying" time (TTL).
+
 ## Sending
 
 ```bash

@@ -17,6 +17,8 @@ Route::post('/gate/leave', [GateController::class, 'leave'])->middleware('thrott
 
 // Chrome push: the service worker reports rotated subscriptions here (no CSRF token or gate there; see bootstrap/app.php)
 Route::post('/push/resubscribe', [PushController::class, 'resubscribe'])->middleware('throttle:20,1')->name('push.resubscribe');
+// The service worker reports "shown" / "clicked" per device (no CSRF token or gate there either)
+Route::post('/push/receipt', [PushController::class, 'receipt'])->middleware('throttle:120,1')->name('push.receipt');
 
 // Push admin panel: its own password (ADMIN_PASSWORD_HASH), not the vault gate
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -26,6 +28,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware([PushAdmin::class, 'throttle:120,1'])->group(function () {
         Route::get('/push', [AdminPushController::class, 'index'])->name('push');
+        Route::get('/push/stats', [AdminPushController::class, 'stats'])->name('push.stats');
+        Route::post('/push/messages/{message}/send-now', [AdminPushController::class, 'sendNow'])->middleware('throttle:20,1')->name('push.send-now');
+        Route::post('/push/messages/{message}/cancel', [AdminPushController::class, 'cancel'])->name('push.cancel');
         Route::post('/push/send', [AdminPushController::class, 'send'])->middleware('throttle:20,1')->name('push.send');
         Route::post('/push/devices/{device}/test', [AdminPushController::class, 'test'])->middleware('throttle:20,1')->name('push.test');
         Route::delete('/push/devices/{device}', [AdminPushController::class, 'destroy'])->name('push.destroy');
@@ -36,6 +41,8 @@ Route::middleware([MockGate::class, 'throttle:300,1'])->group(function () {
     // Chrome push subscriptions from the opt-in card (partials/push)
     Route::post('/push/subscribe', [PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
     Route::post('/push/unsubscribe', [PushController::class, 'unsubscribe'])->middleware('throttle:20,1')->name('push.unsubscribe');
+    // Formatted message a notification opens (when it has one)
+    Route::get('/m/{message}', [\App\Http\Controllers\PushMessageController::class, 'show'])->whereNumber('message')->name('push.message');
 
     Route::get('/', [FirewallController::class, 'index'])->name('firewall.index');
     Route::post('/quick-scan', [FirewallController::class, 'quickScan'])->middleware('throttle:30,1')->name('firewall.quick-scan');

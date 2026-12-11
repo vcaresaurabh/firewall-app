@@ -23,13 +23,20 @@ class PushSubscription extends Model
         'installed',
         'last_seen_at',
         'last_sent_at',
+        'last_delivered_at',
     ];
 
     protected $casts = [
         'installed' => 'boolean',
         'last_seen_at' => 'datetime',
         'last_sent_at' => 'datetime',
+        'last_delivered_at' => 'datetime',
     ];
+
+    public function deliveries(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(PushDelivery::class);
+    }
 
     public static function hashEndpoint(string $endpoint): string
     {
