@@ -220,7 +220,9 @@
         <div class="notice notice--warn">{{ $message }}</div>
     @enderror
     @if($errors->any() && ! $errors->has('send'))
-        <div class="notice notice--warn">Please fix the highlighted fields below.</div>
+        <div class="notice notice--warn"><b>Not sent. Please fix:</b>
+            <ul style="margin:6px 0 0 18px">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+        </div>
     @endif
 
     <section class="stats">

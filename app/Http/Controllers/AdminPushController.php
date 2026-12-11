@@ -142,7 +142,7 @@ class AdminPushController extends Controller
 
             'when' => ['nullable', Rule::in(['now', 'later'])],
             'scheduled_local' => ['nullable', 'required_if:when,later', 'date_format:Y-m-d\TH:i'],
-            'tz' => ['nullable', 'timezone:all'],
+            'tz' => ['nullable', 'timezone:all_with_bc'], // browsers may report old names such as Asia/Calcutta
         ], [
             'url.regex' => 'Use a page on this site, starting with / (for example /dashboard).',
             'image_url.regex' => 'Use an https:// image address, or upload a file.',

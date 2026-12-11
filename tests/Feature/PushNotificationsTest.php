@@ -270,6 +270,23 @@ class PushNotificationsTest extends TestCase
         Carbon::setTestNow();
     }
 
+    public function test_schedule_accepts_old_time_zone_names_from_browsers(): void
+    {
+        Carbon::setTestNow('2026-12-12 10:00:00');
+        // Chrome on Windows in India reports "Asia/Calcutta", a backward-compatible alias
+        $this->admin()->post('/admin/push/send', [
+            'title' => 'T', 'body' => 'B', 'target' => 'all',
+            'when' => 'later', 'scheduled_local' => '2026-12-12T16:00', 'tz' => 'Asia/Calcutta',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('2026-12-12 10:30:00', PushMessage::sole()->scheduled_at->utc()->format('Y-m-d H:i:s'));
+
+        // Sending now also carries the browser's tz
+        $this->device();
+        $this->admin()->post('/admin/push/send', ['title' => 'T', 'body' => 'B', 'target' => 'all', 'when' => 'now', 'tz' => 'Asia/Calcutta'])
+            ->assertSessionHasNoErrors();
+        Carbon::setTestNow();
+    }
+
     public function test_schedule_in_the_past_is_refused(): void
     {
         $this->admin()->post('/admin/push/send', [
